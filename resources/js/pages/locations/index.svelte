@@ -65,5 +65,6 @@
         {:else}
             <p class="text-sm text-[#545454]">Pilih penanda di peta untuk melihat lokasi.</p>
         {/if}
+        <a href="/bookings" class="mt-6 block text-sm underline">Booking saya</a>
     </aside>
 </div>
