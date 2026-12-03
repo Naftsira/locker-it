@@ -30,7 +30,7 @@
     {disabled}
     {id}
     class={cn(
-        'peer border-input data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground data-[state=checked]:border-primary focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive size-4 shrink-0 rounded-lg border shadow-xs transition-shadow outline-none focus-visible:ring-[3px] disabled:cursor-not-allowed disabled:opacity-50',
+        'peer size-[18px] shrink-0 rounded-[2px] border-[1.5px] border-[#545454] bg-white text-white transition-colors outline-none focus-visible:outline-2 focus-visible:outline-black focus-visible:outline-offset-0 data-[state=checked]:border-black data-[state=checked]:bg-black data-[state=checked]:text-white disabled:cursor-not-allowed disabled:opacity-50',
         className,
     )}
     onclick={() => { if (!disabled) checked = !checked; }}

@@ -16,27 +16,25 @@
 </script>
 
 <div
-    class="flex min-h-svh flex-col items-center justify-center gap-6 bg-background p-6 md:p-10"
+    class="flex min-h-svh flex-col items-center justify-center bg-[#F6F6F6] p-4 md:p-8"
 >
-    <div class="w-full max-w-sm">
-        <div class="flex flex-col gap-8">
+    <div class="w-full max-w-md rounded border border-[#E2E2E2] bg-white p-6 shadow-[0_1px_3px_rgba(0,0,0,0.08)] sm:p-8">
+        <div class="flex flex-col gap-6">
             <div class="flex flex-col items-center gap-4">
                 <Link
                     href={home()}
-                    class="flex flex-col items-center gap-2 font-medium"
+                    class="flex items-center gap-2.5 font-medium"
                 >
                     <div
-                        class="mb-1 flex h-9 w-9 items-center justify-center rounded-md"
+                        class="flex size-10 items-center justify-center rounded bg-black text-[#FFE500]"
                     >
-                        <AppLogoIcon
-                            class="size-9 fill-current text-(--foreground) dark:text-white"
-                        />
+                        <AppLogoIcon class="size-6" />
                     </div>
-                    <span class="sr-only">{title}</span>
+                    <span class="text-lg font-bold tracking-tight text-black">LockerIt</span>
                 </Link>
-                <div class="space-y-2 text-center">
-                    <h1 class="text-xl font-medium">{title}</h1>
-                    <p class="text-center text-sm text-muted-foreground">
+                <div class="space-y-1.5 text-center">
+                    <h1 class="text-2xl font-semibold tracking-[-0.01em] text-black">{title}</h1>
+                    <p class="text-center text-sm text-[#545454]">
                         {description}
                     </p>
                 </div>

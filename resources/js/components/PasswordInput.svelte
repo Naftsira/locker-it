@@ -18,7 +18,7 @@
     <button
         type="button"
         onclick={() => (showPassword = !showPassword)}
-        class="text-muted-foreground hover:text-foreground focus-visible:ring-ring absolute inset-y-0 right-0 flex items-center rounded-r-md px-3 focus-visible:outline-none focus-visible:ring-[3px]"
+        class="absolute inset-y-0 right-0 flex items-center rounded-r px-3 text-[#545454] hover:text-black focus-visible:outline-2 focus-visible:outline-black focus-visible:outline-offset-0"
         aria-label={showPassword ? 'Hide password' : 'Show password'}
         tabindex={-1}
     >
