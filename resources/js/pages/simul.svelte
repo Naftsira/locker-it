@@ -81,7 +81,7 @@
 <div class="mx-auto w-full max-w-[1440px] space-y-6 p-4 lg:p-8">
     <PageHeader
         title="Simulasi Loker 3D"
-        subtitle={booking ? `${booking.location} — Loker ${booking.locker}` : 'Kontrol visual pintu loker secara real-time'}
+        subtitle={booking ? `${booking.location}, Loker ${booking.locker}` : 'Kontrol visual pintu loker secara real-time'}
         backHref="/dashboard"
         backLabel="Dashboard"
     >

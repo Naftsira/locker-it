@@ -106,7 +106,7 @@
 <div class="mx-auto w-full max-w-3xl space-y-6 p-4 lg:p-8">
     <PageHeader
         title={`Booking #${booking.id}`}
-        subtitle={`${booking.location} — Loker ${booking.locker} (${booking.size})`}
+        subtitle={`${booking.location}, Loker ${booking.locker} (${booking.size})`}
         backHref="/bookings"
         backLabel="Booking saya"
     >

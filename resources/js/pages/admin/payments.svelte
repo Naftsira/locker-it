@@ -8,6 +8,7 @@
         LockerInput,
         LockerTable,
         PageHeader,
+        ProofModalButton,
         StatusBadge,
     } from '@/components/lockerit';
     import { formatRp } from '@/lib/lockerit';
@@ -115,14 +116,10 @@
                         <td class="font-mono text-[13px]">{p.reference ?? '-'}</td>
                         <td class="font-mono text-xs text-[#545454]">{fmt(p.submitted_at)}</td>
                         <td>
-                            <a
+                            <ProofModalButton
                                 href={`/admin/payments/${p.id}/proof`}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                class="text-sm font-medium text-black underline underline-offset-4 hover:text-[#545454]"
-                            >
-                                Lihat bukti
-                            </a>
+                                title={`Bukti Pembayaran #${p.booking_id}`}
+                            />
                         </td>
                         <td class="text-right">
                             <div class="inline-flex items-center gap-2">

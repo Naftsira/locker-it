@@ -126,7 +126,7 @@
 
     {#if current}
         <LockerCard
-            title={`${current.location} — Loker ${current.locker}`}
+            title={`${current.location}, Loker ${current.locker}`}
             subtitle={`Ukuran ${current.size} • Durasi ${current.duration_hours} jam • Total ${formatRp(current.total_price)}`}
         >
             {#snippet headerRight()}
