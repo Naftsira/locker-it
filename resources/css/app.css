@@ -146,7 +146,3 @@
         @apply bg-background font-sans text-foreground antialiased;
     }
 }
-
-.leaflet-tile-pane {
-    filter: grayscale(100%) contrast(1.05);
-}
