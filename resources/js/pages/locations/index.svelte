@@ -55,13 +55,19 @@
                     interactive: false,
                 }).addTo(map);
 
-                L.geoJSON(surabayaBoundary as unknown as GeoJSON.GeoJsonObject, {
-                    style: { color: '#000000', weight: 5, opacity: 0.5, fill: false },
+                L.polygon(holes, {
+                    color: '#000000',
+                    weight: 5,
+                    opacity: 0.5,
+                    fill: false,
                     interactive: false,
                 }).addTo(map);
 
-                L.geoJSON(surabayaBoundary as unknown as GeoJSON.GeoJsonObject, {
-                    style: { color: '#FFE500', weight: 3, opacity: 1, fill: false },
+                L.polygon(holes, {
+                    color: '#FFE500',
+                    weight: 3,
+                    opacity: 1,
+                    fill: false,
                     interactive: false,
                 }).addTo(map);
             }
