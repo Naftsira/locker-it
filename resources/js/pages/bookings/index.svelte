@@ -1,4 +1,13 @@
 <script lang="ts">
+    import { Link } from '@inertiajs/svelte';
+    import {
+        LockerButton,
+        LockerCard,
+        LockerTable,
+        PageHeader,
+        StatusBadge,
+    } from '@/components/lockerit';
+    import { bookingStatusMeta, formatRp } from '@/lib/lockerit';
     type Row = {
         id: number;
         status: string;
@@ -11,29 +20,65 @@
     let { bookings }: { bookings: Row[] } = $props();
 </script>
 
-<div class="space-y-4 p-8">
-    <a href="/lokasi" class="text-sm underline">← Cari loker</a>
-    <h1 class="text-2xl font-bold">Booking saya</h1>
+<div class="mx-auto w-full max-w-[1440px] space-y-6 p-4 lg:p-8">
+    <PageHeader title="Booking Saya" subtitle="Daftar seluruh transaksi penyewaan loker Anda.">
+        {#snippet actions()}
+            <LockerButton variant="accent" size="compact" href="/lokasi">
+                Cari loker
+            </LockerButton>
+        {/snippet}
+    </PageHeader>
 
     {#if bookings.length === 0}
-        <p class="text-sm opacity-70">Belum ada booking.</p>
+        <LockerCard>
+            <p class="text-sm text-[#545454]">Belum ada booking.</p>
+            <LockerButton variant="primary" size="compact" href="/lokasi" class="mt-4">
+                Cari loker sekarang
+            </LockerButton>
+        </LockerCard>
     {:else}
-        <table class="w-full text-left text-sm">
+        <LockerTable>
             <thead>
-            <tr class="border-b"><th class="py-2">#</th><th>Lokasi</th><th>Loker</th><th>Durasi</th><th>Total</th><th>Status</th></tr>
+                <tr>
+                    <th>ID</th>
+                    <th>Lokasi</th>
+                    <th>Loker</th>
+                    <th>Durasi</th>
+                    <th>Total</th>
+                    <th>Status</th>
+                    <th class="text-right">Aksi</th>
+                </tr>
             </thead>
             <tbody>
-            {#each bookings as b (b.id)}
-                <tr class="border-b">
-                    <td class="py-2"><a href={`/bookings/${b.id}`} class="font-mono underline">{b.id}</a></td>
-                    <td>{b.location}</td>
-                    <td class="font-mono">{b.locker}</td>
-                    <td>{b.duration_hours} jam</td>
-                    <td class="font-mono">Rp{b.total_price.toLocaleString('id-ID')}</td>
-                    <td class="font-mono">{b.status}</td>
-                </tr>
-            {/each}
+                {#each bookings as b (b.id)}
+                    {@const meta = bookingStatusMeta[b.status]}
+                    <tr>
+                        <td class="font-mono text-[13px] font-medium">
+                            <Link href={`/bookings/${b.id}`} class="underline hover:text-black">
+                                #{b.id}
+                            </Link>
+                        </td>
+                        <td class="font-medium text-black">{b.location}</td>
+                        <td class="font-mono text-[13px]">{b.locker}</td>
+                        <td class="font-mono text-[13px]">{b.duration_hours} jam</td>
+                        <td class="font-mono text-[13px] font-medium text-black">{formatRp(b.total_price)}</td>
+                        <td>
+                            <StatusBadge
+                                variant={meta?.variant ?? 'neutral'}
+                                label={meta?.label ?? b.status}
+                            />
+                        </td>
+                        <td class="text-right">
+                            <Link
+                                href={`/bookings/${b.id}`}
+                                class="text-sm font-medium text-black underline underline-offset-4 hover:text-[#545454]"
+                            >
+                                Detail
+                            </Link>
+                        </td>
+                    </tr>
+                {/each}
             </tbody>
-        </table>
+        </LockerTable>
     {/if}
 </div>

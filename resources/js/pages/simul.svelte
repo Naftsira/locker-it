@@ -1,6 +1,14 @@
 <script lang="ts">
     import { onMount } from 'svelte';
     import { router } from '@inertiajs/svelte';
+    import {
+        ErrorBanner,
+        LockerButton,
+        LockerCard,
+        PageHeader,
+        StatusBadge,
+    } from '@/components/lockerit';
+    import { doorStatusMeta } from '@/lib/lockerit';
     import { listen } from '@/realtime';
 
     type Booking = {
@@ -70,41 +78,62 @@
     }
 </script>
 
-<div class="mx-auto max-w-4xl space-y-4 p-8">
-    <a href="/dashboard" class="text-sm underline">← Dashboard</a>
-    <h1 class="text-2xl font-bold">Simulasi loker</h1>
+<div class="mx-auto w-full max-w-[1440px] space-y-6 p-4 lg:p-8">
+    <PageHeader
+        title="Simulasi Loker 3D"
+        subtitle={booking ? `${booking.location} — Loker ${booking.locker}` : 'Kontrol visual pintu loker secara real-time'}
+        backHref="/dashboard"
+        backLabel="Dashboard"
+    >
+        {#snippet actions()}
+            {#if booking}
+                <StatusBadge
+                    variant={doorStatusMeta[door]?.variant ?? 'neutral'}
+                    label={`Pintu: ${door}`}
+                />
+            {/if}
+        {/snippet}
+    </PageHeader>
 
     {#if booking}
-        <p class="text-sm">
-            {booking.location}, loker <span class="font-mono">{booking.locker}</span>. Pintu:
-            <span class="font-mono font-semibold">{door}</span>
-        </p>
+        <LockerCard noPadding>
+            <div class="h-[60vh] w-full overflow-hidden rounded-t bg-white">
+                <canvas bind:this={canvas} class="h-full w-full"></canvas>
+            </div>
+            <div class="flex flex-col gap-4 border-t border-[#E2E2E2] p-4 sm:flex-row sm:items-center sm:justify-between lg:px-6">
+                <p class="text-xs text-[#545454]">
+                    Seret untuk memutar, gulir untuk zoom. Pintu bergerak sesuai status server.
+                </p>
+                <div class="flex flex-col gap-3 sm:flex-row">
+                    <LockerButton
+                        variant="accent"
+                        onclick={() => send('OPEN')}
+                        disabled={door === 'OPEN'}
+                    >
+                        OPEN
+                    </LockerButton>
+                    <LockerButton
+                        variant="secondary"
+                        onclick={() => send('CLOSE')}
+                        disabled={door === 'CLOSED'}
+                    >
+                        CLOSE
+                    </LockerButton>
+                </div>
+            </div>
+        </LockerCard>
 
-        <div class="h-[60vh] overflow-hidden rounded border">
-            <canvas bind:this={canvas} class="h-full w-full"></canvas>
-        </div>
-
-        {#each Object.values(errors) as msg}<p class="text-sm text-red-500">{msg}</p>{/each}
-
-        <div class="flex gap-3">
-            <button
-                onclick={() => send('OPEN')}
-                disabled={door === 'OPEN'}
-                class="h-12 rounded bg-[#FFE500] px-8 font-bold text-black disabled:opacity-40"
-            >
-                OPEN
-            </button>
-            <button
-                onclick={() => send('CLOSE')}
-                disabled={door === 'CLOSED'}
-                class="h-12 rounded bg-white px-8 font-bold text-black disabled:opacity-40"
-            >
-                CLOSE
-            </button>
-        </div>
-        <p class="text-xs opacity-70">Seret untuk memutar, gulir untuk zoom.</p>
+        <ErrorBanner errors={errors} />
     {:else}
-        <p class="text-sm">Simulasi hanya tersedia saat kamu punya sewa aktif.</p>
-        <a href="/lokasi" class="underline">Cari loker</a>
+        <LockerCard>
+            <div class="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
+                <p class="text-sm text-[#545454]">
+                    Simulasi hanya tersedia saat kamu punya sewa aktif.
+                </p>
+                <LockerButton variant="primary" size="compact" href="/lokasi">
+                    Cari loker
+                </LockerButton>
+            </div>
+        </LockerCard>
     {/if}
 </div>

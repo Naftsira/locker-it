@@ -1,6 +1,15 @@
 <script lang="ts">
     import { onMount } from 'svelte';
-    import { router } from '@inertiajs/svelte';
+    import { Link, router } from '@inertiajs/svelte';
+    import {
+        ErrorBanner,
+        LockerButton,
+        LockerCard,
+        LockerTable,
+        PageHeader,
+        StatusBadge,
+    } from '@/components/lockerit';
+    import { bookingStatusMeta, doorStatusMeta, formatRp } from '@/lib/lockerit';
     import { listen } from '@/realtime';
 
     type Current = {
@@ -103,87 +112,159 @@
     }
 </script>
 
-<div class="mx-auto max-w-3xl space-y-8 p-8">
-    <h1 class="text-2xl font-bold">Dashboard</h1>
+<div class="mx-auto w-full max-w-[1440px] space-y-6 p-4 lg:p-8">
+    <PageHeader title="Dashboard" subtitle="Pantau sewa aktif, kontrol pintu loker, dan riwayat transaksi.">
+        {#snippet actions()}
+            <LockerButton variant="secondary" size="compact" href="/bookings">
+                Semua booking
+            </LockerButton>
+            <LockerButton variant="accent" size="compact" href="/lokasi">
+                Cari loker
+            </LockerButton>
+        {/snippet}
+    </PageHeader>
 
     {#if current}
-        <section class="space-y-4 rounded border p-5">
-            <div class="flex flex-wrap items-baseline justify-between gap-2">
-                <h2 class="text-lg font-semibold">
-                    {current.location}, loker <span class="font-mono">{current.locker}</span> ({current.size})
-                </h2>
-                <span class="font-mono text-sm">{statusText[current.status] ?? current.status}</span>
-            </div>
-
-            <p class="text-sm">
-                Durasi {current.duration_hours} jam, total
-                <span class="font-mono">Rp{current.total_price.toLocaleString('id-ID')}</span>
-            </p>
+        <LockerCard
+            title={`${current.location} — Loker ${current.locker}`}
+            subtitle={`Ukuran ${current.size} • Durasi ${current.duration_hours} jam • Total ${formatRp(current.total_price)}`}
+        >
+            {#snippet headerRight()}
+                <StatusBadge
+                    variant={bookingStatusMeta[current.status]?.variant ?? 'neutral'}
+                    label={statusText[current.status] ?? current.status}
+                />
+            {/snippet}
 
             {#if current.status === 'ACTIVE'}
-                <p class="text-sm">Mulai {fmt(current.start_at)}, berakhir {fmt(current.end_at)}</p>
-                <div>
-                    <p class="text-sm">Sisa waktu</p>
-                    <p class="font-mono text-3xl font-bold">{hms}</p>
-                </div>
+                <div class="grid gap-6 md:grid-cols-2 md:items-center">
+                    <div class="space-y-3">
+                        <div>
+                            <p class="text-xs font-semibold uppercase tracking-[0.02em] text-[#545454]">
+                                Sisa Waktu Sewa
+                            </p>
+                            <p class="mt-1 font-mono text-4xl font-bold tracking-tight text-black">
+                                {hms}
+                            </p>
+                        </div>
+                        <div class="space-y-1 text-sm text-[#545454]">
+                            <p>Mulai: <span class="font-mono text-[#1F1F1F]">{fmt(current.start_at)}</span></p>
+                            <p>Berakhir: <span class="font-mono text-[#1F1F1F]">{fmt(current.end_at)}</span></p>
+                        </div>
+                    </div>
 
-                <p class="text-sm">Pintu: <span class="font-mono font-semibold">{current.door}</span></p>
-                <a href="/simul" class="inline-block text-sm underline">Buka simulasi 3D</a>
+                    <div class="space-y-4 rounded border border-[#E2E2E2] bg-[#F6F6F6] p-4">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-xs font-semibold uppercase tracking-[0.02em] text-[#545454]">
+                                    Status Pintu
+                                </p>
+                                <div class="mt-1">
+                                    <StatusBadge
+                                        variant={doorStatusMeta[current.door]?.variant ?? 'neutral'}
+                                        label={current.door}
+                                    />
+                                </div>
+                            </div>
+                            <Link
+                                href="/simul"
+                                class="text-sm font-medium text-black underline underline-offset-4 hover:text-[#545454]"
+                            >
+                                Buka simulasi 3D
+                            </Link>
+                        </div>
 
-                {#each Object.values(errors) as msg}<p class="text-sm text-red-500">{msg}</p>{/each}
+                        <ErrorBanner errors={errors} />
 
-                <div class="flex gap-3">
-                    <button
-                        onclick={() => send('OPEN')}
-                        disabled={current.door === 'OPEN'}
-                        class="h-12 rounded bg-[#FFE500] px-8 font-bold text-black disabled:opacity-40"
-                    >
-                        OPEN
-                    </button>
-                    <button
-                        onclick={() => send('CLOSE')}
-                        disabled={current.door === 'CLOSED'}
-                        class="h-12 rounded bg-white px-8 font-bold text-black disabled:opacity-40"
-                    >
-                        CLOSE
-                    </button>
+                        <div class="flex flex-col gap-3 sm:flex-row">
+                            <LockerButton
+                                variant="accent"
+                                onclick={() => send('OPEN')}
+                                disabled={current.door === 'OPEN'}
+                                class="flex-1"
+                            >
+                                OPEN
+                            </LockerButton>
+                            <LockerButton
+                                variant="secondary"
+                                onclick={() => send('CLOSE')}
+                                disabled={current.door === 'CLOSED'}
+                                class="flex-1 bg-white"
+                            >
+                                CLOSE
+                            </LockerButton>
+                        </div>
+                    </div>
                 </div>
             {:else}
-                <a href={`/bookings/${current.id}`} class="inline-block underline">Lanjutkan pembayaran / lihat status</a>
+                <div class="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
+                    <p class="text-sm text-[#545454]">
+                        Booking Anda sedang menunggu penyelesaian pembayaran atau verifikasi admin.
+                    </p>
+                    <LockerButton variant="accent" size="compact" href={`/bookings/${current.id}`}>
+                        Lanjutkan pembayaran / lihat status
+                    </LockerButton>
+                </div>
             {/if}
-        </section>
+        </LockerCard>
     {:else}
-        <section class="rounded border p-5">
-            <p class="text-sm">Tidak ada sewa yang sedang berjalan.</p>
-            <a href="/lokasi" class="mt-2 inline-block underline">Cari loker</a>
-        </section>
+        <LockerCard>
+            <div class="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
+                <p class="text-sm text-[#545454]">Tidak ada sewa yang sedang berjalan.</p>
+                <LockerButton variant="primary" size="compact" href="/lokasi">
+                    Cari loker
+                </LockerButton>
+            </div>
+        </LockerCard>
     {/if}
 
-    <section class="space-y-2">
-        <div class="flex justify-between">
-            <h2 class="text-lg font-semibold">Riwayat terakhir</h2>
-            <a href="/bookings" class="text-sm underline">Semua booking</a>
+    <section class="space-y-3">
+        <div class="flex items-center justify-between">
+            <h2 class="text-lg font-semibold text-black">Riwayat Terakhir</h2>
+            <Link href="/bookings" class="text-sm font-medium text-black underline underline-offset-4 hover:text-[#545454]">
+                Semua booking
+            </Link>
         </div>
+
         {#if history.length === 0}
-            <p class="text-sm opacity-70">Belum ada riwayat.</p>
+            <LockerCard>
+                <p class="text-sm text-[#545454]">Belum ada riwayat.</p>
+            </LockerCard>
         {:else}
-            <table class="w-full text-left text-sm">
+            <LockerTable>
                 <thead>
-                <tr class="border-b"><th class="py-2">#</th><th>Lokasi</th><th>Loker</th><th>Durasi</th><th>Total</th><th>Status</th></tr>
+                    <tr>
+                        <th>ID</th>
+                        <th>Lokasi</th>
+                        <th>Loker</th>
+                        <th>Durasi</th>
+                        <th>Total</th>
+                        <th>Status</th>
+                    </tr>
                 </thead>
                 <tbody>
-                {#each history as b (b.id)}
-                    <tr class="border-b">
-                        <td class="py-2"><a href={`/bookings/${b.id}`} class="font-mono underline">{b.id}</a></td>
-                        <td>{b.location}</td>
-                        <td class="font-mono">{b.locker}</td>
-                        <td>{b.duration_hours} jam</td>
-                        <td class="font-mono">Rp{b.total_price.toLocaleString('id-ID')}</td>
-                        <td>{statusText[b.status] ?? b.status}</td>
-                    </tr>
-                {/each}
+                    {#each history as b (b.id)}
+                        {@const meta = bookingStatusMeta[b.status]}
+                        <tr>
+                            <td class="font-mono text-[13px] font-medium">
+                                <Link href={`/bookings/${b.id}`} class="underline hover:text-black">
+                                    #{b.id}
+                                </Link>
+                            </td>
+                            <td class="font-medium text-black">{b.location}</td>
+                            <td class="font-mono text-[13px]">{b.locker}</td>
+                            <td class="font-mono text-[13px]">{b.duration_hours} jam</td>
+                            <td class="font-mono text-[13px] font-medium text-black">{formatRp(b.total_price)}</td>
+                            <td>
+                                <StatusBadge
+                                    variant={meta?.variant ?? 'neutral'}
+                                    label={statusText[b.status] ?? b.status}
+                                />
+                            </td>
+                        </tr>
+                    {/each}
                 </tbody>
-            </table>
+            </LockerTable>
         {/if}
     </section>
 </div>

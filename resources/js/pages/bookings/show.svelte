@@ -2,6 +2,15 @@
     import { onMount } from 'svelte';
     import { router } from '@inertiajs/svelte';
     import QRCode from 'qrcode';
+    import {
+        ErrorBanner,
+        LockerButton,
+        LockerCard,
+        LockerInput,
+        PageHeader,
+        StatusBadge,
+    } from '@/components/lockerit';
+    import { bookingStatusMeta, formatRp } from '@/lib/lockerit';
     import { listen } from '@/realtime';
 
     type Booking = {
@@ -94,59 +103,126 @@
     }
 </script>
 
-<div class="mx-auto max-w-xl space-y-6 p-8">
-    <a href="/bookings" class="text-sm underline">← Booking saya</a>
-    <h1 class="text-2xl font-bold">Booking #{booking.id}</h1>
+<div class="mx-auto w-full max-w-3xl space-y-6 p-4 lg:p-8">
+    <PageHeader
+        title={`Booking #${booking.id}`}
+        subtitle={`${booking.location} — Loker ${booking.locker} (${booking.size})`}
+        backHref="/bookings"
+        backLabel="Booking saya"
+    >
+        {#snippet actions()}
+            <StatusBadge
+                variant={bookingStatusMeta[booking.status]?.variant ?? 'neutral'}
+                label={statusText[booking.status] ?? booking.status}
+            />
+        {/snippet}
+    </PageHeader>
 
-    <div class="space-y-1 text-sm">
-        <p>{booking.location}, loker <span class="font-mono">{booking.locker}</span> ({booking.size})</p>
-        <p>Durasi {booking.duration_hours} jam, total <span class="font-mono">Rp{booking.total_price.toLocaleString('id-ID')}</span></p>
-        <p>Status: <span class="font-mono">{statusText[booking.status] ?? booking.status}</span></p>
-        {#if booking.start_at}<p>Mulai: <span class="font-mono">{fmt(booking.start_at)}</span></p>{/if}
-        {#if booking.end_at}<p>Berakhir: <span class="font-mono">{fmt(booking.end_at)}</span></p>{/if}
-    </div>
+    <LockerCard title="Ringkasan Pemesanan">
+        <dl class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div>
+                <dt class="text-xs font-semibold uppercase tracking-[0.02em] text-[#545454]">Loker</dt>
+                <dd class="mt-1 font-mono text-sm font-medium text-black">
+                    {booking.locker} ({booking.size})
+                </dd>
+            </div>
+            <div>
+                <dt class="text-xs font-semibold uppercase tracking-[0.02em] text-[#545454]">Durasi</dt>
+                <dd class="mt-1 font-mono text-sm font-medium text-black">{booking.duration_hours} jam</dd>
+            </div>
+            <div>
+                <dt class="text-xs font-semibold uppercase tracking-[0.02em] text-[#545454]">Total</dt>
+                <dd class="mt-1 font-mono text-sm font-bold text-black">{formatRp(booking.total_price)}</dd>
+            </div>
+            <div>
+                <dt class="text-xs font-semibold uppercase tracking-[0.02em] text-[#545454]">Status</dt>
+                <dd class="mt-1 text-sm font-medium text-black">{statusText[booking.status] ?? booking.status}</dd>
+            </div>
+            {#if booking.start_at}
+                <div class="sm:col-span-2">
+                    <dt class="text-xs font-semibold uppercase tracking-[0.02em] text-[#545454]">Mulai</dt>
+                    <dd class="mt-1 font-mono text-sm text-[#1F1F1F]">{fmt(booking.start_at)}</dd>
+                </div>
+            {/if}
+            {#if booking.end_at}
+                <div class="sm:col-span-2">
+                    <dt class="text-xs font-semibold uppercase tracking-[0.02em] text-[#545454]">Berakhir</dt>
+                    <dd class="mt-1 font-mono text-sm text-[#1F1F1F]">{fmt(booking.end_at)}</dd>
+                </div>
+            {/if}
+        </dl>
+    </LockerCard>
 
     {#if booking.status === 'AWAITING_PAYMENT'}
-        <div class="space-y-3 rounded border p-4">
-            <p class="text-sm">Batas waktu bayar</p>
-            <p class="font-mono text-3xl font-bold">{mmss}</p>
-            {#if qrUrl}<img src={qrUrl} alt="QR pembayaran" class="h-[260px] w-[260px] bg-white" />{/if}
-            <p class="font-mono text-sm">Nominal: Rp{(booking.amount ?? 0).toLocaleString('id-ID')}</p>
-            <p class="text-xs opacity-70">QR ini masih demo.</p>
+        <LockerCard title="Pembayaran QRIS & Unggah Bukti">
+            {#snippet headerRight()}
+                <div class="text-right">
+                    <span class="text-xs font-semibold uppercase tracking-[0.02em] text-[#545454]">
+                        Batas bayar
+                    </span>
+                    <p class="font-mono text-xl font-bold text-black">{mmss}</p>
+                </div>
+            {/snippet}
 
-            <form onsubmit={submit} class="space-y-3 border-t pt-4">
-                <label class="block text-sm">
-                    Bukti bayar (JPG, PNG, WEBP, atau PDF, maks. 4 MB)
-                    <input
-                        type="file"
-                        accept="image/jpeg,image/png,image/webp,application/pdf"
-                        onchange={(e) => (file = e.currentTarget.files?.[0] ?? null)}
-                        class="mt-1 block w-full text-sm"
-                    />
-                </label>
-                <label class="block text-sm">
-                    Nomor referensi (opsional)
-                    <input bind:value={reference} maxlength="100" class="mt-1 block h-12 w-full rounded border px-3" />
-                </label>
+            <div class="grid gap-6 md:grid-cols-[auto_1fr] md:items-start">
+                <div class="space-y-2">
+                    {#if qrUrl}
+                        <div class="inline-block rounded border border-[#E2E2E2] bg-white p-2">
+                            <img src={qrUrl} alt="QR pembayaran" class="h-[320px] w-[320px] max-w-full bg-white" />
+                        </div>
+                    {/if}
+                    <p class="font-mono text-sm font-semibold text-black">
+                        Nominal: {formatRp(booking.amount ?? 0)}
+                    </p>
+                    <p class="text-xs text-[#545454]">QR ini masih demo.</p>
+                </div>
 
-                {#each Object.values(errors) as msg}<p class="text-sm text-red-500">{msg}</p>{/each}
+                <form onsubmit={submit} class="space-y-4">
+                    <label class="block text-sm font-medium text-[#1F1F1F]">
+                        <span>Bukti bayar (JPG, PNG, WEBP, atau PDF, maks. 4 MB)</span>
+                        <input
+                            type="file"
+                            accept="image/jpeg,image/png,image/webp,application/pdf"
+                            onchange={(e) => (file = e.currentTarget.files?.[0] ?? null)}
+                            class="mt-1.5 block w-full rounded border border-[#E2E2E2] bg-white p-2 text-sm text-[#1F1F1F] file:mr-3 file:rounded file:border-0 file:bg-[#F6F6F6] file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-black"
+                        />
+                    </label>
 
-                <button
-                    type="submit"
-                    disabled={!file}
-                    class="h-12 rounded bg-white px-6 font-medium text-black disabled:opacity-40"
-                >
-                    Kirim bukti bayar
-                </button>
-            </form>
-        </div>
+                    <label class="block text-sm font-medium text-[#1F1F1F]">
+                        <span>Nomor referensi (opsional)</span>
+                        <LockerInput
+                            bind:value={reference}
+                            maxlength={100}
+                            placeholder="Contoh: REF-123456"
+                            class="mt-1.5 font-mono"
+                        />
+                    </label>
+
+                    <ErrorBanner errors={errors} />
+
+                    <LockerButton
+                        type="submit"
+                        variant="accent"
+                        disabled={!file}
+                        class="w-full sm:w-auto"
+                    >
+                        Kirim bukti bayar
+                    </LockerButton>
+                </form>
+            </div>
+        </LockerCard>
     {:else if booking.status === 'AWAITING_VERIFICATION'}
-        <p class="rounded border p-4 text-sm">
-            Bukti bayar sudah dikirim. Loker tetap dipegang untukmu sampai admin memverifikasi.
-        </p>
+        <LockerCard>
+            <div class="flex items-center justify-between gap-4">
+                <p class="text-sm text-[#1F1F1F]">
+                    Bukti bayar sudah dikirim. Loker tetap dipegang untukmu sampai admin memverifikasi.
+                </p>
+                <StatusBadge variant="warning" label="Menunggu verifikasi" />
+            </div>
+        </LockerCard>
     {:else if booking.status === 'REJECTED'}
-        <p class="rounded border p-4 text-sm">
+        <div class="rounded border border-[#E11900] bg-[#FFEBEE] p-4 text-sm text-[#E11900]">
             Pembayaran ditolak.{booking.rejection_reason ? ` Alasan: ${booking.rejection_reason}` : ''}
-        </p>
+        </div>
     {/if}
 </div>

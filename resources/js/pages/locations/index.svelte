@@ -1,6 +1,7 @@
 <script lang="ts">
     import { onMount } from 'svelte';
     import 'leaflet/dist/leaflet.css';
+    import { LockerButton, LockerCard, PageHeader, StatusBadge } from '@/components/lockerit';
 
     type Location = {
         id: number;
@@ -46,25 +47,69 @@
     });
 </script>
 
-<div class="mx-auto grid w-full max-w-[1440px] gap-6 p-4 lg:grid-cols-[minmax(0,1fr)_360px] lg:p-8">
-    <div bind:this={mapEl} class="h-[60vh] w-full rounded border border-[#E2E2E2] lg:h-[75vh]"></div>
+<div class="mx-auto w-full max-w-[1440px] space-y-6 p-4 lg:p-8">
+    <PageHeader
+        title="Cari Loker"
+        subtitle="Pilih titik lokasi di peta untuk melihat ketersediaan loker secara langsung."
+    >
+        {#snippet actions()}
+            <div class="flex items-center gap-3 text-xs text-[#545454]">
+                <span class="inline-flex items-center gap-1.5">
+                    <span class="size-3 rounded-full border-2 border-black bg-[#FFE500]"></span>
+                    Tersedia
+                </span>
+                <span class="inline-flex items-center gap-1.5">
+                    <span class="size-3 rounded-full border-2 border-black bg-[#E2E2E2]"></span>
+                    Penuh
+                </span>
+            </div>
+            <LockerButton variant="secondary" size="compact" href="/bookings">
+                Booking saya
+            </LockerButton>
+        {/snippet}
+    </PageHeader>
 
-    <aside class="rounded border border-[#E2E2E2] bg-white p-4 text-[#1F1F1F] shadow-sm">
-        {#if selected}
-            <h2 class="text-xl font-semibold text-black">{selected.name}</h2>
-            <p class="mt-1 text-sm text-[#545454]">{selected.address}</p>
-            <p class="mt-4 font-mono text-[13px]">
-                {selected.available} / {selected.total} loker tersedia
-            </p>
-            <a
-                href={`/lokasi/${selected.id}`}
-                class="mt-6 flex h-12 items-center justify-center rounded bg-black font-medium text-white hover:bg-[#1F1F1F]"
-            >
-                Lihat loker
-            </a>
-        {:else}
-            <p class="text-sm text-[#545454]">Pilih penanda di peta untuk melihat lokasi.</p>
-        {/if}
-        <a href="/bookings" class="mt-6 block text-sm underline">Booking saya</a>
-    </aside>
+    <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+        <div
+            bind:this={mapEl}
+            class="h-[55vh] w-full overflow-hidden rounded border border-[#E2E2E2] bg-white shadow-[0_1px_3px_rgba(0,0,0,0.08)] lg:h-[72vh]"
+        ></div>
+
+        <aside class="self-start">
+            <LockerCard title={selected ? selected.name : 'Detail Lokasi'}>
+                {#snippet headerRight()}
+                    {#if selected}
+                        <StatusBadge
+                            variant={selected.available > 0 ? 'secure' : 'neutral'}
+                            label={selected.available > 0 ? 'Tersedia' : 'Penuh'}
+                        />
+                    {/if}
+                {/snippet}
+
+                {#if selected}
+                    <p class="text-sm text-[#545454]">{selected.address}</p>
+                    <div class="mt-4 rounded border border-[#E2E2E2] bg-[#F6F6F6] p-3">
+                        <p class="text-xs font-semibold uppercase tracking-[0.02em] text-[#545454]">
+                            Ketersediaan
+                        </p>
+                        <p class="mt-1 font-mono text-lg font-bold text-black">
+                            {selected.available} / {selected.total}
+                            <span class="font-sans text-sm font-normal text-[#545454]">loker</span>
+                        </p>
+                    </div>
+                    <LockerButton
+                        variant="accent"
+                        href={`/lokasi/${selected.id}`}
+                        class="mt-6 w-full"
+                    >
+                        Lihat loker
+                    </LockerButton>
+                {:else}
+                    <p class="text-sm text-[#545454]">
+                        Pilih penanda di peta untuk melihat detail lokasi dan memilih loker.
+                    </p>
+                {/if}
+            </LockerCard>
+        </aside>
+    </div>
 </div>

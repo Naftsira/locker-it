@@ -1,6 +1,15 @@
 <script lang="ts">
     import { router } from '@inertiajs/svelte';
     import { onMount } from 'svelte';
+    import {
+        ErrorBanner,
+        LockerButton,
+        LockerCard,
+        LockerInput,
+        PageHeader,
+        StatusBadge,
+    } from '@/components/lockerit';
+    import { formatRp, lockerStatusMeta } from '@/lib/lockerit';
     import { listen } from '@/realtime';
 
     type Locker = { id: number; number: string; size: 'SMALL' | 'MEDIUM' | 'LARGE'; status: string };
@@ -41,91 +50,136 @@
     }
 </script>
 
-<div class="mx-auto w-full max-w-[1440px] p-4 lg:p-8">
-    <div class="flex justify-between text-sm">
-        <a href="/lokasi" class="underline">← Kembali ke peta</a>
-        <a href="/bookings" class="underline">Booking saya</a>
-    </div>
+<div class="mx-auto w-full max-w-[1440px] space-y-6 p-4 lg:p-8">
+    <PageHeader
+        title={location.name}
+        subtitle={location.address}
+        backHref="/lokasi"
+        backLabel="Kembali ke peta"
+    >
+        {#snippet actions()}
+            {#if hourlyRate !== null}
+                <div class="rounded border border-[#E2E2E2] bg-white px-3 py-2 font-mono text-[13px] font-medium text-black">
+                    {formatRp(hourlyRate)} / jam
+                </div>
+            {/if}
+            <LockerButton variant="secondary" size="compact" href="/bookings">
+                Booking saya
+            </LockerButton>
+        {/snippet}
+    </PageHeader>
 
-    <div class="mt-4 rounded border border-[#E2E2E2] bg-white p-6 text-[#1F1F1F] shadow-sm">
-        <h1 class="text-2xl font-semibold text-black">{location.name}</h1>
-        <p class="mt-1 text-sm text-[#545454]">{location.address}</p>
-        {#if hourlyRate !== null}
-            <p class="mt-3 font-mono text-[13px]">Rp{hourlyRate.toLocaleString('id-ID')} / jam</p>
-        {/if}
+    <ErrorBanner errors={errors} />
 
-        {#if errors.db || errors.locker_id || errors.duration_hours}
-            <p class="mt-4 rounded bg-[#FFEBEE] p-3 text-sm text-[#E11900]">
-                {errors.db ?? errors.locker_id ?? errors.duration_hours}
-            </p>
-        {/if}
+    <LockerCard title="Konfigurasi Sewa">
+        {#if selected}
+            <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+                <div class="flex flex-wrap items-end gap-4">
+                    <div>
+                        <p class="text-xs font-semibold uppercase tracking-[0.02em] text-[#545454]">
+                            Loker Terpilih
+                        </p>
+                        <div class="mt-1 flex h-12 items-center gap-2 rounded border border-black bg-[#FFE500] px-4 font-mono text-sm font-bold text-black">
+                            <span>{selected.number}</span>
+                            <span class="font-sans text-xs font-semibold">({sizeLabel[selected.size]})</span>
+                        </div>
+                    </div>
 
-        <div class="mt-6 rounded border border-[#E2E2E2] bg-[#F6F6F6] p-4">
-            {#if selected}
-                <p class="font-mono text-[13px]">Loker {selected.number} ({sizeLabel[selected.size]})</p>
-                <div class="mt-3 flex flex-wrap items-end gap-4">
-                    <label class="block text-sm">
-                        Durasi (jam)
-                        <input
+                    <label class="block text-sm font-medium text-[#1F1F1F]">
+                        <span class="text-xs font-semibold uppercase tracking-[0.02em] text-[#545454]">
+                            Durasi (jam)
+                        </span>
+                        <LockerInput
                             type="number"
                             min="1"
                             step="1"
                             bind:value={hours}
-                            class="mt-1 block h-12 w-28 rounded border border-[#E2E2E2] bg-white px-3 text-black"
+                            class="mt-1 w-28 font-mono"
                         />
                     </label>
-                    {#if estimate !== null}
-                        <p class="pb-3 font-mono text-[13px]">
-                            Estimasi Rp{estimate.toLocaleString('id-ID')} (total final dihitung server)
-                        </p>
-                    {/if}
-                    <button
-                        type="button"
-                        onclick={order}
-                        class="h-12 rounded bg-black px-6 font-medium text-white hover:bg-[#1F1F1F]"
-                    >
-                        Pesan
-                    </button>
-                </div>
-            {:else}
-                <p class="text-sm text-[#545454]">Pilih loker yang tersedia untuk memesan.</p>
-            {/if}
-        </div>
 
-        {#each sizes as size}
-            {@const group = lockers.filter((l) => l.size === size)}
-            {#if group.length}
-                <h2 class="mt-8 border-b border-[#E2E2E2] pb-2 text-sm font-semibold uppercase tracking-wide text-[#545454]">
-                    {sizeLabel[size]} ({group.length})
-                </h2>
-                <div
-                    class="mt-4"
-                    style="display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 16px;"
-                >
-                    {#each group as locker (locker.id)}
-                        {@const b = badge(locker.status)}
-                        {#if locker.status === 'AVAILABLE'}
-                            <button
-                                type="button"
-                                onclick={() => (selectedId = locker.id)}
-                                class={`rounded border p-3 text-left ${selectedId === locker.id ? 'border-2 border-black' : 'border-[#E2E2E2]'}`}
-                            >
-                                <p class="font-mono text-[13px] font-medium">{locker.number}</p>
-                                <span class={`mt-2 inline-flex h-6 items-center rounded-full px-2 text-xs font-semibold ${b.cls}`}>
-                                    {b.text}
-                                </span>
-                            </button>
-                        {:else}
-                            <div class="rounded border border-[#E2E2E2] p-3 opacity-60">
-                                <p class="font-mono text-[13px] font-medium">{locker.number}</p>
-                                <span class={`mt-2 inline-flex h-6 items-center rounded-full px-2 text-xs font-semibold ${b.cls}`}>
-                                    {b.text}
-                                </span>
-                            </div>
-                        {/if}
-                    {/each}
+                    {#if estimate !== null}
+                        <div class="pb-1">
+                            <p class="text-xs font-semibold uppercase tracking-[0.02em] text-[#545454]">
+                                Estimasi Biaya
+                            </p>
+                            <p class="mt-1 font-mono text-lg font-bold text-black">
+                                {formatRp(estimate)}
+                            </p>
+                            <p class="text-xs text-[#545454]">Total final dihitung server</p>
+                        </div>
+                    {/if}
                 </div>
-            {/if}
-        {/each}
-    </div>
+
+                <LockerButton
+                    type="button"
+                    variant="accent"
+                    onclick={order}
+                    class="w-full sm:w-auto"
+                >
+                    Pesan Loker
+                </LockerButton>
+            </div>
+        {:else}
+            <p class="text-sm text-[#545454]">
+                Pilih salah satu loker berstatus <span class="font-semibold text-[#0E8345]">Tersedia</span> di bawah ini untuk memulai pemesanan.
+            </p>
+        {/if}
+    </LockerCard>
+
+    <LockerCard title="Daftar Loker">
+        <div class="space-y-8">
+            {#each sizes as size}
+                {@const group = lockers.filter((l) => l.size === size)}
+                {#if group.length}
+                    <div>
+                        <div class="flex items-center justify-between border-b border-[#E2E2E2] pb-2">
+                            <h3 class="text-xs font-semibold uppercase tracking-[0.02em] text-[#545454]">
+                                Ukuran {sizeLabel[size]}
+                            </h3>
+                            <span class="font-mono text-xs text-[#545454]">{group.length} unit</span>
+                        </div>
+                        <div
+                            class="mt-4"
+                            style="display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 16px;"
+                        >
+                            {#each group as locker (locker.id)}
+                                {@const b = badge(locker.status)}
+                                {@const meta = lockerStatusMeta[locker.status]}
+                                {#if locker.status === 'AVAILABLE'}
+                                    <button
+                                        type="button"
+                                        onclick={() => (selectedId = locker.id)}
+                                        class={`cursor-pointer rounded border p-3.5 text-left transition-colors ${
+                                            selectedId === locker.id
+                                                ? 'border-2 border-black bg-[#FFE500]/15'
+                                                : 'border-[#E2E2E2] bg-white hover:border-black'
+                                        }`}
+                                    >
+                                        <p class="font-mono text-sm font-semibold text-black">{locker.number}</p>
+                                        <div class="mt-2.5">
+                                            <StatusBadge
+                                                variant={selectedId === locker.id ? 'active' : (meta?.variant ?? 'secure')}
+                                                label={selectedId === locker.id ? 'Dipilih' : b.text}
+                                            />
+                                        </div>
+                                    </button>
+                                {:else}
+                                    <div class="rounded border border-[#E2E2E2] bg-[#F6F6F6] p-3.5 opacity-65">
+                                        <p class="font-mono text-sm font-medium text-[#545454]">{locker.number}</p>
+                                        <div class="mt-2.5">
+                                            <StatusBadge
+                                                variant={meta?.variant ?? 'neutral'}
+                                                label={b.text}
+                                            />
+                                        </div>
+                                    </div>
+                                {/if}
+                            {/each}
+                        </div>
+                    </div>
+                {/if}
+            {/each}
+        </div>
+    </LockerCard>
 </div>
