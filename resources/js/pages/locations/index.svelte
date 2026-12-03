@@ -2,6 +2,7 @@
     import { onMount } from 'svelte';
     import 'leaflet/dist/leaflet.css';
     import { LockerButton, LockerCard, PageHeader, StatusBadge } from '@/components/lockerit';
+    import surabayaBoundary from '@/lib/surabaya-boundary.json';
 
     type Location = {
         id: number;
@@ -13,7 +14,13 @@
         total: number;
     };
 
-    let { locations }: { locations: Location[] } = $props();
+    let {
+        locations,
+        city,
+    }: {
+        locations: Location[];
+        city?: { name: string; slug: string };
+    } = $props();
     let mapEl: HTMLDivElement;
     let selected = $state<Location | null>(null);
 
@@ -29,6 +36,35 @@
                 maxZoom: 19,
                 attribution: '&copy; OpenStreetMap contributors',
             }).addTo(map);
+
+            if ((city?.slug ?? 'surabaya') === 'surabaya') {
+                const worldRing: [number, number][] = [
+                    [-90, -180],
+                    [-90, 180],
+                    [90, 180],
+                    [90, -180],
+                ];
+                const holes = surabayaBoundary.coordinates.map((poly) =>
+                    poly[0].map(([lng, lat]) => [lat, lng] as [number, number]),
+                );
+
+                L.polygon([worldRing, ...holes], {
+                    stroke: false,
+                    fillColor: '#1F1F1F',
+                    fillOpacity: 0.45,
+                    interactive: false,
+                }).addTo(map);
+
+                L.geoJSON(surabayaBoundary as unknown as GeoJSON.GeoJsonObject, {
+                    style: { color: '#000000', weight: 5, opacity: 0.5, fill: false },
+                    interactive: false,
+                }).addTo(map);
+
+                L.geoJSON(surabayaBoundary as unknown as GeoJSON.GeoJsonObject, {
+                    style: { color: '#FFE500', weight: 3, opacity: 1, fill: false },
+                    interactive: false,
+                }).addTo(map);
+            }
 
             for (const loc of locations) {
                 L.circleMarker([loc.latitude, loc.longitude], {
@@ -49,8 +85,10 @@
 
 <div class="mx-auto w-full max-w-[1440px] space-y-6 p-4 lg:p-8">
     <PageHeader
-        title="Cari Loker"
+        title={city ? `Cari Loker - ${city.name}` : 'Cari Loker'}
         subtitle="Pilih titik lokasi di peta untuk melihat ketersediaan loker secara langsung."
+        backHref={city ? '/lokasi' : undefined}
+        backLabel="Pilih kota"
     >
         {#snippet actions()}
             <div class="flex items-center gap-3 text-xs text-[#545454]">
