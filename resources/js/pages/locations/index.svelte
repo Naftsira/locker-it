@@ -72,11 +72,11 @@
     <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
         <div
             bind:this={mapEl}
-            class="h-[55vh] w-full overflow-hidden rounded border border-[#E2E2E2] bg-white shadow-[0_1px_3px_rgba(0,0,0,0.08)] lg:h-[72vh]"
+            class="h-[55vh] w-full overflow-hidden rounded border-2 border-[#FFE500] bg-white shadow-[0_1px_3px_rgba(0,0,0,0.08)] lg:h-[72vh]"
         ></div>
 
         <aside class="self-start">
-            <LockerCard title={selected ? selected.name : 'Detail Lokasi'}>
+            <LockerCard accent title={selected ? selected.name : 'Detail Lokasi'}>
                 {#snippet headerRight()}
                     {#if selected}
                         <StatusBadge

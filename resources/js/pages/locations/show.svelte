@@ -20,7 +20,7 @@
         hourlyRate,
         errors = {},
     }: {
-        location: { id: number; name: string; address: string };
+        location: { id: number; name: string; address: string; city_slug: string };
         lockers: Locker[];
         hourlyRate: number | null;
         errors?: Record<string, string>;
@@ -54,12 +54,12 @@
     <PageHeader
         title={location.name}
         subtitle={location.address}
-        backHref="/lokasi"
+        backHref={`/lokasi/kota/${location.city_slug}`}
         backLabel="Kembali ke peta"
     >
         {#snippet actions()}
             {#if hourlyRate !== null}
-                <div class="rounded border border-[#E2E2E2] bg-white px-3 py-2 font-mono text-[13px] font-medium text-black">
+                <div class="rounded border border-black bg-[#FFE500] px-3 py-2 font-mono text-[13px] font-bold text-black">
                     {formatRp(hourlyRate)} / jam
                 </div>
             {/if}
@@ -71,7 +71,7 @@
 
     <ErrorBanner errors={errors} />
 
-    <LockerCard title="Konfigurasi Sewa">
+    <LockerCard accent title="Konfigurasi Sewa">
         {#if selected}
             <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
                 <div class="flex flex-wrap items-end gap-4">

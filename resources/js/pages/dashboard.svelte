@@ -126,6 +126,7 @@
 
     {#if current}
         <LockerCard
+            accent
             title={`${current.location}, Loker ${current.locker}`}
             subtitle={`Ukuran ${current.size} • Durasi ${current.duration_hours} jam • Total ${formatRp(current.total_price)}`}
         >
@@ -143,7 +144,7 @@
                             <p class="text-xs font-semibold uppercase tracking-[0.02em] text-[#545454]">
                                 Sisa Waktu Sewa
                             </p>
-                            <p class="mt-1 font-mono text-4xl font-bold tracking-tight text-black">
+                            <p class="mt-1 inline-block rounded border border-black bg-[#FFE500] px-3 py-1 font-mono text-3xl font-bold tracking-tight text-black lg:text-4xl">
                                 {hms}
                             </p>
                         </div>

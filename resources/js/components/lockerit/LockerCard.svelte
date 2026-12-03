@@ -6,6 +6,7 @@
         title,
         subtitle,
         noPadding = false,
+        accent = false,
         class: className = '',
         headerRight,
         children,
@@ -13,6 +14,7 @@
         title?: string;
         subtitle?: string;
         noPadding?: boolean;
+        accent?: boolean;
         class?: string;
         headerRight?: Snippet;
         children?: Snippet;
@@ -22,6 +24,7 @@
 <section
     class={cn(
         'rounded border border-[#E2E2E2] bg-white text-[#1F1F1F] shadow-[0_1px_3px_rgba(0,0,0,0.08)]',
+        accent && 'border-t-4 border-t-[#FFE500]',
         className,
     )}
 >

@@ -46,13 +46,13 @@
         backLabel="Admin Dashboard"
     >
         {#snippet actions()}
-            <LockerButton variant="secondary" size="compact" onclick={refresh}>
+            <LockerButton variant="accent" size="compact" onclick={refresh}>
                 Segarkan laporan
             </LockerButton>
         {/snippet}
     </PageHeader>
 
-    <LockerCard>
+    <LockerCard accent>
         <p class="text-xs font-semibold uppercase tracking-[0.02em] text-[#545454]">Total Keseluruhan</p>
         <p class="mt-1 font-mono text-3xl font-bold text-black">{rp(grandTotal)}</p>
     </LockerCard>

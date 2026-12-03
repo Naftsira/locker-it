@@ -72,7 +72,7 @@
     >
         {#snippet actions()}
             <StatusBadge
-                variant={payments.length > 0 ? 'warning' : 'neutral'}
+                variant={payments.length > 0 ? 'active' : 'neutral'}
                 label={`${payments.length} menunggu`}
             />
         {/snippet}

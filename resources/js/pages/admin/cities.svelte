@@ -33,10 +33,10 @@
         backLabel="Admin Dashboard"
     />
 
-    <LockerCard title="Tambah Kota Baru" class="max-w-2xl">
+    <LockerCard accent title="Tambah Kota Baru" class="max-w-2xl">
         <form onsubmit={add} class="flex flex-col gap-3 sm:flex-row">
             <LockerInput bind:value={name} placeholder="Nama kota baru" class="flex-1" />
-            <LockerButton type="submit" variant="primary" class="w-full sm:w-auto">
+            <LockerButton type="submit" variant="accent" class="w-full sm:w-auto">
                 Tambah
             </LockerButton>
         </form>

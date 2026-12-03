@@ -154,13 +154,13 @@
     </LockerCard>
 
     {#if booking.status === 'AWAITING_PAYMENT'}
-        <LockerCard title="Pembayaran QRIS & Unggah Bukti">
+        <LockerCard accent title="Pembayaran QRIS & Unggah Bukti">
             {#snippet headerRight()}
-                <div class="text-right">
-                    <span class="text-xs font-semibold uppercase tracking-[0.02em] text-[#545454]">
+                <div class="rounded border border-black bg-[#FFE500] px-3 py-1.5 text-right">
+                    <span class="block text-[10px] font-semibold uppercase tracking-[0.02em] text-black">
                         Batas bayar
                     </span>
-                    <p class="font-mono text-xl font-bold text-black">{mmss}</p>
+                    <p class="font-mono text-xl font-bold leading-tight text-black">{mmss}</p>
                 </div>
             {/snippet}
 

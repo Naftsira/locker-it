@@ -29,12 +29,14 @@
                 <span>{backLabel}</span>
             </Link>
         {/if}
-        <h1 class="text-2xl font-semibold tracking-[-0.015em] text-black lg:text-[32px] lg:leading-10">
-            {title}
-        </h1>
-        {#if subtitle}
-            <p class="text-sm text-[#545454]">{subtitle}</p>
-        {/if}
+        <div class="border-l-4 border-[#FFE500] pl-3">
+            <h1 class="text-2xl font-semibold tracking-[-0.015em] text-black lg:text-[32px] lg:leading-10">
+                {title}
+            </h1>
+            {#if subtitle}
+                <p class="mt-0.5 text-sm text-[#545454]">{subtitle}</p>
+            {/if}
+        </div>
     </div>
     {#if actions}
         <div class="flex flex-wrap items-center gap-2">

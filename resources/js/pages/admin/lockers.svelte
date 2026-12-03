@@ -55,7 +55,7 @@
         backLabel="Admin Dashboard"
     />
 
-    <LockerCard title="Tambah Loker">
+    <LockerCard accent title="Tambah Loker">
         <form onsubmit={add} class="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end">
             <label class="block flex-1 sm:min-w-[220px]">
                 <span class="text-xs font-semibold uppercase tracking-[0.02em] text-[#545454]">Lokasi</span>
@@ -75,7 +75,7 @@
                 <span class="text-xs font-semibold uppercase tracking-[0.02em] text-[#545454]">Jumlah</span>
                 <LockerInput type="number" min="1" max="50" bind:value={form.count} class="mt-1 font-mono" />
             </label>
-            <LockerButton type="submit" variant="primary" class="w-full sm:w-auto">
+            <LockerButton type="submit" variant="accent" class="w-full sm:w-auto">
                 Tambah loker
             </LockerButton>
         </form>

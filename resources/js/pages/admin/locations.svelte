@@ -74,7 +74,7 @@
         backLabel="Admin Dashboard"
     />
 
-    <LockerCard title={editingId !== null ? 'Ubah Lokasi' : 'Tambah Lokasi'}>
+    <LockerCard accent title={editingId !== null ? 'Ubah Lokasi' : 'Tambah Lokasi'}>
         <form onsubmit={submit} class="grid max-w-3xl gap-4 sm:grid-cols-2">
             <label class="block">
                 <span class="text-xs font-semibold uppercase tracking-[0.02em] text-[#545454]">Kota</span>
@@ -104,7 +104,7 @@
             </div>
 
             <div class="flex flex-wrap gap-3 sm:col-span-2">
-                <LockerButton type="submit" variant="primary" class="w-full sm:w-auto">
+                <LockerButton type="submit" variant="accent" class="w-full sm:w-auto">
                     {editingId !== null ? 'Simpan Perubahan' : 'Tambah Lokasi'}
                 </LockerButton>
                 {#if editingId !== null}
