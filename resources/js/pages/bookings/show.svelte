@@ -2,6 +2,7 @@
     import { onMount } from 'svelte';
     import { router } from '@inertiajs/svelte';
     import QRCode from 'qrcode';
+    import { listen } from '@/realtime';
 
     type Booking = {
         id: number;
@@ -21,7 +22,11 @@
         rejection_reason: string | null;
     };
 
-    let { booking, errors = {} }: { booking: Booking; errors?: Record<string, string> } = $props();
+    let {
+        booking,
+        userId,
+        errors = {},
+    }: { booking: Booking; userId: number; errors?: Record<string, string> } = $props();
 
     let left = $state(booking.seconds_left);
     let qrUrl = $state('');
@@ -54,7 +59,9 @@
 
     $effect(() => {
         if (booking.status === 'AWAITING_PAYMENT' && booking.qr_payload) {
-            QRCode.toDataURL(booking.qr_payload, { width: 260, margin: 1 }).then((u) => (qrUrl = u));
+            QRCode.toDataURL(booking.qr_payload, { width: 320, margin: 2, errorCorrectionLevel: 'M' }).then(
+                (u) => (qrUrl = u),
+            );
         }
     });
 
@@ -69,7 +76,13 @@
         }, 1000);
         return () => clearInterval(t);
     });
-
+    onMount(() =>
+        listen(
+            `user.${userId}`,
+            ['.payment.verified', '.payment.rejected', '.booking.expired', '.booking.completed'],
+            () => router.reload({ only: ['booking'] }),
+        ),
+    );
     function submit(e: Event) {
         e.preventDefault();
         if (!file) return;

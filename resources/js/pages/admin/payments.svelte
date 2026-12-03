@@ -1,6 +1,7 @@
 <script lang="ts">
     import { router } from '@inertiajs/svelte';
     import { onMount } from 'svelte';
+    import { listen } from '@/realtime';
 
     type P = {
         id: number;
@@ -19,18 +20,11 @@
 
     let rejectingId = $state<number | null>(null);
     let reason = $state('');
-    onMount(() => {
-        let leave = () => {};
-
-        import('@/echo').then(({ echo }) => {
-            echo()
-                .private('admin')
-                .listen('.payment.submitted', () => router.reload({ only: ['payments'] }));
-            leave = () => echo().leave('admin');
-        });
-
-        return () => leave();
-    });
+    onMount(() =>
+        listen('admin', ['.payment.submitted', '.payment.verified', '.payment.rejected'], () =>
+            router.reload({ only: ['payments'] }),
+        ),
+    );
 
     const fmt = (iso: string) =>
         new Date(iso).toLocaleString('id-ID', {

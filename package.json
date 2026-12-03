@@ -3,6 +3,7 @@
     "private": true,
     "type": "module",
     "scripts": {
+        "dev:all": "concurrently -c \"#93c5fd,#fdba74,#c4b5fd\" \"php artisan serve\" \"php artisan reverb:start\" \"bun run dev\" --names=server,reverb,vite --kill-others",
         "build": "vp build",
         "build:ssr": "vp build && vp build --ssr",
         "dev": "vp dev",
@@ -26,13 +27,15 @@
         "svelte-sonner": "^0.3.28",
         "tailwind-merge": "^3.2.0",
         "tailwindcss": "^4.1.1",
+        "three": "^0.187.0",
         "tw-animate-css": "^1.2.5"
     },
     "devDependencies": {
         "@laravel/vite-plugin-wayfinder": "^0.1.3",
         "@tailwindcss/vite": "^4.1.11",
         "@types/node": "^22.13.5",
-        "concurrently": "^10.0.3",
+        "@types/three": "^0.187.0",
+        "concurrently": "^10.1.0",
         "svelte-check": "^4.1.4",
         "typescript": "^5.7.2",
         "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8001",

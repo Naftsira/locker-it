@@ -2,14 +2,15 @@
 
 namespace App\Support;
 
+use App\Events\BookingCompleted;
+use App\Events\BookingExpired;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 class Sweeper
 {
     /**
-     * Jalankan job kedaluwarsa dan selesai.
-     * Mengembalikan id booking yang berubah (dipakai broadcast di R8b).
+     * Jalankan job kedaluwarsa dan selesai, lalu kabarkan yang berubah.
      *
      * @return array{expired: int[], completed: int[]}
      */
@@ -20,10 +21,13 @@ class Sweeper
             DB::select("SELECT id FROM {$fn}() AS t(id)")
         );
 
-        return [
-            'expired' => $ids('expire_unpaid_bookings'),
-            'completed' => $ids('complete_finished_rentals'),
-        ];
+        $expired = $ids('expire_unpaid_bookings');
+        $completed = $ids('complete_finished_rentals');
+
+        Realtime::booking($expired, BookingExpired::class);
+        Realtime::booking($completed, BookingCompleted::class);
+
+        return ['expired' => $expired, 'completed' => $completed];
     }
 
     /** Sama seperti run(), tapi paling sering sekali per $seconds detik. */

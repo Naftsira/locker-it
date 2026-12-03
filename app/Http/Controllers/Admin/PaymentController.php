@@ -12,6 +12,9 @@ use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use App\Events\PaymentRejected;
+use App\Events\PaymentVerified;
+use App\Support\Realtime;
 
 class PaymentController extends Controller
 {
@@ -69,12 +72,17 @@ class PaymentController extends Controller
             ],
         ]);
 
+        $pay = DB::selectOne('SELECT booking_id FROM payments WHERE id = ?', [$id]);
+        abort_if($pay === null, 404);
+
         $approve = (bool) $data['approve'];
 
         Pg::run(fn () => DB::select(
             'SELECT review_payment(?, ?, ?::boolean, ?)',
             [$id, $request->user()->id, $approve ? 'true' : 'false', $approve ? null : $data['reason']]
         ));
+
+        Realtime::booking([(int) $pay->booking_id], $approve ? PaymentVerified::class : PaymentRejected::class);
 
         return back();
     }

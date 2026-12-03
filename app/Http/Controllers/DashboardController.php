@@ -40,6 +40,7 @@ class DashboardController extends Controller
             SQL, [$uid]);
 
         return Inertia::render('dashboard', [
+            'userId' => $uid,
             'current' => $cur === null ? null : [
                 'id' => (int) $cur->id,
                 'status' => $cur->status,

@@ -12,6 +12,7 @@ use Inertia\Inertia;
 use Inertia\Response;
 use Illuminate\Database\QueryException;
 use Illuminate\Validation\ValidationException;
+use App\Support\Realtime;
 
 class LockerController extends Controller
 {
@@ -99,7 +100,7 @@ class LockerController extends Controller
             'SELECT set_locker_maintenance(?, ?, ?::boolean)',
             [$id, $request->user()->id, $data['on'] ? 'true' : 'false']
         ));
-
+        Realtime::lockers([$id]);
         return back();
     }
 }

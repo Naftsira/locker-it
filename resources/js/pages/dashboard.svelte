@@ -1,6 +1,7 @@
 <script lang="ts">
     import { onMount } from 'svelte';
     import { router } from '@inertiajs/svelte';
+    import { listen } from '@/realtime';
 
     type Current = {
         id: number;
@@ -27,10 +28,16 @@
     let {
         current,
         history,
+        userId,
         errors = {},
-    }: { current: Current | null; history: Row[]; errors?: Record<string, string> } = $props();
+    }: {
+        current: Current | null;
+        history: Row[];
+        userId: number;
+        errors?: Record<string, string>;
+    } = $props();
 
-    let left = $state(current?.seconds_remaining ?? null);
+    let left = $state<number | null>(null);
 
     const hms = $derived.by(() => {
         if (left === null) return '';
@@ -58,8 +65,12 @@
         }) + ' WIB'
             : '';
 
-    onMount(() => {
-        if (left === null) return;
+    // Hitung mundur dimulai ulang tiap data sewa berganti (termasuk lewat event).
+    $effect(() => {
+        const start = current?.seconds_remaining ?? null;
+        left = start;
+        if (start === null) return;
+
         const t = setInterval(() => {
             if (left !== null && left > 0) left -= 1;
             if (left === 0) {
@@ -67,8 +78,24 @@
                 router.reload({ headers: { 'X-Sweep': 'force' } });
             }
         }, 1000);
+
         return () => clearInterval(t);
     });
+
+    onMount(() =>
+        listen(
+            `user.${userId}`,
+            [
+                '.payment.submitted',
+                '.payment.verified',
+                '.payment.rejected',
+                '.booking.expired',
+                '.booking.completed',
+                '.locker.command',
+            ],
+            () => router.reload({ only: ['current', 'history'] }),
+        ),
+    );
 
     function send(command: 'OPEN' | 'CLOSE') {
         if (!current) return;
@@ -101,6 +128,7 @@
                 </div>
 
                 <p class="text-sm">Pintu: <span class="font-mono font-semibold">{current.door}</span></p>
+                <a href="/simul" class="inline-block text-sm underline">Buka simulasi 3D</a>
 
                 {#each Object.values(errors) as msg}<p class="text-sm text-red-500">{msg}</p>{/each}
 

@@ -55,7 +55,7 @@ class BookingController extends Controller
             'SELECT reserve_locker(?, ?, ?, ?) AS id',
             [$request->user()->id, $d['locker_id'], $d['duration_hours'], $qr]
         ));
-
+        Realtime::lockers([(int) $d['locker_id']]);
         return redirect()->route('bookings.show', (int) $row->id);
     }
 
@@ -79,6 +79,7 @@ class BookingController extends Controller
         abort_if($b === null, 404);
 
         return Inertia::render('bookings/show', [
+            'userId' => $request->user()->id,
             'booking' => [
                 'id' => (int) $b->id,
                 'status' => $b->status,
@@ -118,7 +119,7 @@ class BookingController extends Controller
             Storage::delete($path); // function menolak: jangan sisakan file yatim
             throw $e;
         }
-        Realtime::emit(new PaymentSubmitted($id, $request->user()->id));
+        Realtime::booking([$id], PaymentSubmitted::class);
         return redirect()->route('bookings.show', $id);
     }
 }

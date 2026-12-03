@@ -11,6 +11,10 @@ use App\Http\Controllers\BookingController;
 use App\Http\Controllers\Admin\PaymentController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LockerCommandController;
+use App\Http\Controllers\SimulController;
+use App\Http\Controllers\Admin\BookingController as AdminBookingController;
+use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\ReportController;
 
 Route::inertia('/', 'Welcome')->name('home');
 
@@ -19,7 +23,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
 });
 
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
-    Route::get('/', fn () => Inertia::render('admin/dashboard'))->name('dashboard');
+    Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
+    Route::get('/bookings', [AdminBookingController::class, 'index'])->name('bookings.index');
 
     Route::get('/lockers', [AdminLockerController::class, 'index'])->name('lockers.index');
     Route::post('/lockers', [AdminLockerController::class, 'store'])->name('lockers.store');
@@ -44,6 +49,8 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
         ->whereNumber('id')->name('payments.proof');
     Route::post('/payments/{id}/review', [PaymentController::class, 'review'])
         ->whereNumber('id')->name('payments.review');
+    Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
+    Route::post('/reports/refresh', [ReportController::class, 'refreshNow'])->name('reports.refresh');
 });
 
 Route::middleware('auth')->get('/lokasi', [LocationController::class, 'index'])
@@ -58,6 +65,7 @@ Route::middleware('auth')->group(function () {
         ->whereNumber('id')->middleware('throttle:10,1')->name('bookings.payment');
     Route::post('/bookings/{id}/command', LockerCommandController::class)
         ->whereNumber('id')->middleware('throttle:30,1')->name('bookings.command');
+    Route::get('/simul', SimulController::class)->name('simul');
 });
 
 Route::middleware('auth')->get('/lokasi/{id}', [LocationController::class, 'show'])

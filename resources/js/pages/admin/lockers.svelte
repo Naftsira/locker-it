@@ -1,5 +1,7 @@
 <script lang="ts">
     import { router } from '@inertiajs/svelte';
+    import { onMount } from 'svelte';
+    import { listen } from '@/realtime';
 
     type Locker = {
         id: number;
@@ -18,6 +20,7 @@
     }: { lockers: Locker[]; locations: Loc[]; errors?: Record<string, string> } = $props();
 
     let form = $state({ location_id: locations[0]?.id ?? 0, size: 'SMALL', count: 1 });
+    onMount(() => listen('admin', ['.locker.status'], () => router.reload({ only: ['lockers'] })));
 
     function add(e: Event) {
         e.preventDefault();

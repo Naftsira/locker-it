@@ -1,5 +1,7 @@
 <script lang="ts">
     import { router } from '@inertiajs/svelte';
+    import { onMount } from 'svelte';
+    import { listen } from '@/realtime';
 
     type Locker = { id: number; number: string; size: 'SMALL' | 'MEDIUM' | 'LARGE'; status: string };
 
@@ -20,8 +22,11 @@
 
     let selectedId = $state<number | null>(null);
     let hours = $state(1);
+    onMount(() =>
+        listen(`location.${location.id}`, ['.locker.status'], () => router.reload({ only: ['lockers'] })),
+    );
 
-    const selected = $derived(lockers.find((l) => l.id === selectedId) ?? null);
+    const selected = $derived(lockers.find((l) => l.id === selectedId && l.status === 'AVAILABLE') ?? null);
     const estimate = $derived(hourlyRate !== null ? hourlyRate * (Number(hours) || 0) : null);
 
     function badge(status: string) {

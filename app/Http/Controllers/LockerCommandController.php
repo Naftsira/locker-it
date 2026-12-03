@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Support\Pg;
+use App\Support\Realtime;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -14,11 +15,12 @@ class LockerCommandController extends Controller
     {
         $d = $request->validate(['command' => ['required', Rule::in(['OPEN', 'CLOSE'])]]);
 
-
-        Pg::run(fn () => DB::select(
+        $row = Pg::run(fn () => DB::selectOne(
             'SELECT send_locker_command(?, ?, ?) AS door',
             [$id, $request->user()->id, $d['command']]
         ));
+
+        Realtime::command($id, $request->user()->id, $d['command'], (string) $row->door);
 
         return back();
     }

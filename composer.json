@@ -54,7 +54,7 @@
         ],
         "dev": [
             "Composer\\Config::disableProcessTimeout",
-            "@php artisan dev"
+            "bun run dev:all"
         ],
         "lint": [
             "pint --parallel"
