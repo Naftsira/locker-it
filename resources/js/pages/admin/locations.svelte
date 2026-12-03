@@ -1,5 +1,15 @@
 <script lang="ts">
     import { router } from '@inertiajs/svelte';
+    import {
+        ErrorBanner,
+        LockerButton,
+        LockerCard,
+        LockerInput,
+        LockerSelect,
+        LockerTable,
+        PageHeader,
+        StatusBadge,
+    } from '@/components/lockerit';
 
     type Loc = {
         id: number;
@@ -56,54 +66,93 @@
     }
 </script>
 
-<div class="space-y-6 p-8">
-    <a href="/admin" class="text-sm underline">← Admin</a>
-    <h1 class="text-2xl font-bold">Lokasi</h1>
+<div class="mx-auto w-full max-w-[1440px] space-y-6 p-4 lg:p-8">
+    <PageHeader
+        title="Manajemen Lokasi"
+        subtitle="Tambah atau ubah titik lokasi loker beserta koordinat peta."
+        backHref="/admin"
+        backLabel="Admin Dashboard"
+    />
 
-    <form onsubmit={submit} class="grid max-w-3xl gap-3 sm:grid-cols-2">
-        <h2 class="font-semibold sm:col-span-2">{editingId !== null ? 'Ubah lokasi' : 'Tambah lokasi'}</h2>
+    <LockerCard title={editingId !== null ? 'Ubah Lokasi' : 'Tambah Lokasi'}>
+        <form onsubmit={submit} class="grid max-w-3xl gap-4 sm:grid-cols-2">
+            <label class="block">
+                <span class="text-xs font-semibold uppercase tracking-[0.02em] text-[#545454]">Kota</span>
+                <LockerSelect bind:value={form.city_id} class="mt-1">
+                    {#each cities as c (c.id)}<option value={c.id}>{c.name}</option>{/each}
+                </LockerSelect>
+            </label>
+            <label class="block">
+                <span class="text-xs font-semibold uppercase tracking-[0.02em] text-[#545454]">Nama Lokasi</span>
+                <LockerInput bind:value={form.name} placeholder="Nama lokasi" class="mt-1" />
+            </label>
+            <label class="block sm:col-span-2">
+                <span class="text-xs font-semibold uppercase tracking-[0.02em] text-[#545454]">Alamat</span>
+                <LockerInput bind:value={form.address} placeholder="Alamat lengkap" class="mt-1" />
+            </label>
+            <label class="block">
+                <span class="text-xs font-semibold uppercase tracking-[0.02em] text-[#545454]">Latitude</span>
+                <LockerInput bind:value={form.latitude} type="number" step="any" placeholder="-7.2575" class="mt-1 font-mono" />
+            </label>
+            <label class="block">
+                <span class="text-xs font-semibold uppercase tracking-[0.02em] text-[#545454]">Longitude</span>
+                <LockerInput bind:value={form.longitude} type="number" step="any" placeholder="112.7521" class="mt-1 font-mono" />
+            </label>
 
-        <select bind:value={form.city_id} class="h-12 rounded border bg-black px-3">
-            {#each cities as c (c.id)}<option value={c.id}>{c.name}</option>{/each}
-        </select>
-        <input bind:value={form.name} placeholder="Nama lokasi" class="h-12 rounded border px-3" />
-        <input bind:value={form.address} placeholder="Alamat" class="h-12 rounded border px-3 sm:col-span-2" />
-        <input bind:value={form.latitude} type="number" step="any" placeholder="Latitude" class="h-12 rounded border px-3" />
-        <input bind:value={form.longitude} type="number" step="any" placeholder="Longitude" class="h-12 rounded border px-3" />
+            <div class="sm:col-span-2">
+                <ErrorBanner errors={errors} />
+            </div>
 
-        {#each Object.values(errors) as msg}<p class="text-sm text-red-500 sm:col-span-2">{msg}</p>{/each}
+            <div class="flex flex-wrap gap-3 sm:col-span-2">
+                <LockerButton type="submit" variant="primary" class="w-full sm:w-auto">
+                    {editingId !== null ? 'Simpan Perubahan' : 'Tambah Lokasi'}
+                </LockerButton>
+                {#if editingId !== null}
+                    <LockerButton type="button" variant="secondary" onclick={reset}>
+                        Batal
+                    </LockerButton>
+                {/if}
+            </div>
+        </form>
+    </LockerCard>
 
-        <div class="flex gap-3 sm:col-span-2">
-            <button type="submit" class="h-12 rounded bg-white px-6 font-medium text-black">
-                {editingId !== null ? 'Simpan' : 'Tambah'}
-            </button>
-            {#if editingId !== null}
-                <button type="button" class="h-12 px-4 underline" onclick={reset}>Batal</button>
-            {/if}
-        </div>
-    </form>
-
-    <table class="w-full text-left text-sm">
+    <LockerTable>
         <thead>
-        <tr class="border-b">
-            <th class="py-2">Kota</th><th>Lokasi</th><th>Koordinat</th><th>Status</th><th></th>
-        </tr>
+            <tr>
+                <th>Kota</th>
+                <th>Lokasi</th>
+                <th>Koordinat</th>
+                <th>Status</th>
+                <th class="text-right">Aksi</th>
+            </tr>
         </thead>
         <tbody>
-        {#each locations as l (l.id)}
-            <tr class="border-b">
-                <td class="py-2">{l.city}</td>
-                <td>{l.name}</td>
-                <td class="font-mono">{l.latitude}, {l.longitude}</td>
-                <td>{l.is_active ? 'Aktif' : 'Nonaktif'}</td>
-                <td class="space-x-4">
-                    <button class="underline" onclick={() => edit(l)}>Ubah</button>
-                    <button class="underline" onclick={() => toggle(l)}>
-                        {l.is_active ? 'Nonaktifkan' : 'Aktifkan'}
-                    </button>
-                </td>
-            </tr>
-        {/each}
+            {#each locations as l (l.id)}
+                <tr>
+                    <td class="font-medium text-black">{l.city}</td>
+                    <td>
+                        <div class="font-medium text-black">{l.name}</div>
+                        <div class="text-xs text-[#545454]">{l.address}</div>
+                    </td>
+                    <td class="font-mono text-[13px] text-[#545454]">{l.latitude}, {l.longitude}</td>
+                    <td>
+                        <StatusBadge
+                            variant={l.is_active ? 'secure' : 'neutral'}
+                            label={l.is_active ? 'Aktif' : 'Nonaktif'}
+                        />
+                    </td>
+                    <td class="text-right">
+                        <div class="inline-flex items-center gap-2">
+                            <LockerButton variant="secondary" size="compact" onclick={() => edit(l)}>
+                                Ubah
+                            </LockerButton>
+                            <LockerButton variant="ghost" size="compact" onclick={() => toggle(l)}>
+                                {l.is_active ? 'Nonaktifkan' : 'Aktifkan'}
+                            </LockerButton>
+                        </div>
+                    </td>
+                </tr>
+            {/each}
         </tbody>
-    </table>
+    </LockerTable>
 </div>

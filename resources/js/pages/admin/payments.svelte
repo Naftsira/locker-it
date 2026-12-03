@@ -1,6 +1,16 @@
 <script lang="ts">
     import { router } from '@inertiajs/svelte';
     import { onMount } from 'svelte';
+    import {
+        ErrorBanner,
+        LockerButton,
+        LockerCard,
+        LockerInput,
+        LockerTable,
+        PageHeader,
+        StatusBadge,
+    } from '@/components/lockerit';
+    import { formatRp } from '@/lib/lockerit';
     import { listen } from '@/realtime';
 
     type P = {
@@ -52,55 +62,114 @@
     }
 </script>
 
-<div class="space-y-4 p-8">
-    <a href="/admin" class="text-sm underline">← Admin</a>
-    <h1 class="text-2xl font-bold">Verifikasi pembayaran</h1>
+<div class="mx-auto w-full max-w-[1440px] space-y-6 p-4 lg:p-8">
+    <PageHeader
+        title="Verifikasi Pembayaran"
+        subtitle="Tinjau bukti transfer pelanggan dan setujui atau tolak pembayaran."
+        backHref="/admin"
+        backLabel="Admin Dashboard"
+    >
+        {#snippet actions()}
+            <StatusBadge
+                variant={payments.length > 0 ? 'warning' : 'neutral'}
+                label={`${payments.length} menunggu`}
+            />
+        {/snippet}
+    </PageHeader>
 
-    {#each Object.values(errors) as msg}<p class="text-sm text-red-500">{msg}</p>{/each}
+    <ErrorBanner errors={errors} />
 
     {#if payments.length === 0}
-        <p class="text-sm opacity-70">Tidak ada pembayaran yang menunggu verifikasi.</p>
+        <LockerCard>
+            <p class="text-sm text-[#545454]">Tidak ada pembayaran yang menunggu verifikasi.</p>
+        </LockerCard>
     {:else}
-        <table class="w-full text-left text-sm">
+        <LockerTable>
             <thead>
-            <tr class="border-b">
-                <th class="py-2">Booking</th><th>Pelanggan</th><th>Loker</th><th>Durasi</th>
-                <th>Nominal</th><th>Referensi</th><th>Dikirim</th><th>Bukti</th><th></th>
-            </tr>
+                <tr>
+                    <th>Booking</th>
+                    <th>Pelanggan</th>
+                    <th>Loker</th>
+                    <th>Durasi</th>
+                    <th>Nominal</th>
+                    <th>Referensi</th>
+                    <th>Dikirim</th>
+                    <th>Bukti</th>
+                    <th class="text-right">Aksi</th>
+                </tr>
             </thead>
             <tbody>
-            {#each payments as p (p.id)}
-                <tr class="border-b align-top">
-                    <td class="py-2 font-mono">#{p.booking_id}</td>
-                    <td>{p.customer}<br /><span class="text-xs opacity-70">{p.email}</span></td>
-                    <td>{p.location}<br /><span class="font-mono">{p.locker}</span></td>
-                    <td>{p.duration_hours} jam</td>
-                    <td class="font-mono">Rp{p.amount.toLocaleString('id-ID')}</td>
-                    <td class="font-mono">{p.reference ?? '-'}</td>
-                    <td>{fmt(p.submitted_at)}</td>
-                    <td><a href={`/admin/payments/${p.id}/proof`} target="_blank" class="underline">Lihat bukti</a></td>
-                    <td class="space-x-4">
-                        <button class="underline" onclick={() => approve(p)}>Setujui</button>
-                        <button class="underline" onclick={() => (rejectingId = p.id)}>Tolak</button>
-                    </td>
-                </tr>
-                {#if rejectingId === p.id}
-                    <tr class="border-b">
-                        <td colspan="9" class="space-y-2 py-3">
-                            <input
-                                bind:value={reason}
-                                placeholder="Alasan penolakan (wajib)"
-                                class="h-12 w-full max-w-lg rounded border px-3"
-                            />
-                            <div class="space-x-4">
-                                <button class="underline" onclick={() => reject(p)}>Kirim penolakan</button>
-                                <button class="underline" onclick={() => (rejectingId = null)}>Batal</button>
+                {#each payments as p (p.id)}
+                    <tr>
+                        <td class="font-mono text-[13px] font-semibold text-black">#{p.booking_id}</td>
+                        <td>
+                            <div class="font-medium text-black">{p.customer}</div>
+                            <div class="text-xs text-[#545454]">{p.email}</div>
+                        </td>
+                        <td>
+                            <div class="text-black">{p.location}</div>
+                            <div class="font-mono text-xs text-[#545454]">{p.locker}</div>
+                        </td>
+                        <td class="font-mono text-[13px]">{p.duration_hours} jam</td>
+                        <td class="font-mono text-[13px] font-semibold text-black">{formatRp(p.amount)}</td>
+                        <td class="font-mono text-[13px]">{p.reference ?? '-'}</td>
+                        <td class="font-mono text-xs text-[#545454]">{fmt(p.submitted_at)}</td>
+                        <td>
+                            <a
+                                href={`/admin/payments/${p.id}/proof`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="text-sm font-medium text-black underline underline-offset-4 hover:text-[#545454]"
+                            >
+                                Lihat bukti
+                            </a>
+                        </td>
+                        <td class="text-right">
+                            <div class="inline-flex items-center gap-2">
+                                <LockerButton variant="accent" size="compact" onclick={() => approve(p)}>
+                                    Setujui
+                                </LockerButton>
+                                <LockerButton
+                                    variant="destructive"
+                                    size="compact"
+                                    onclick={() => (rejectingId = p.id)}
+                                >
+                                    Tolak
+                                </LockerButton>
                             </div>
                         </td>
                     </tr>
-                {/if}
-            {/each}
+                    {#if rejectingId === p.id}
+                        <tr class="bg-[#F6F6F6] hover:bg-[#F6F6F6]">
+                            <td colspan="9">
+                                <div class="flex flex-col gap-3 py-1 sm:flex-row sm:items-center">
+                                    <LockerInput
+                                        bind:value={reason}
+                                        placeholder="Alasan penolakan (wajib)"
+                                        class="max-w-lg"
+                                    />
+                                    <div class="flex items-center gap-2">
+                                        <LockerButton
+                                            variant="destructive"
+                                            size="compact"
+                                            onclick={() => reject(p)}
+                                        >
+                                            Kirim penolakan
+                                        </LockerButton>
+                                        <LockerButton
+                                            variant="secondary"
+                                            size="compact"
+                                            onclick={() => (rejectingId = null)}
+                                        >
+                                            Batal
+                                        </LockerButton>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                    {/if}
+                {/each}
             </tbody>
-        </table>
+        </LockerTable>
     {/if}
 </div>

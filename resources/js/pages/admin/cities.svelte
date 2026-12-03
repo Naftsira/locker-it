@@ -1,5 +1,14 @@
 <script lang="ts">
     import { router } from '@inertiajs/svelte';
+    import {
+        ErrorBanner,
+        LockerButton,
+        LockerCard,
+        LockerInput,
+        LockerTable,
+        PageHeader,
+        StatusBadge,
+    } from '@/components/lockerit';
 
     type City = { id: number; name: string; slug: string; is_available: boolean };
 
@@ -16,33 +25,53 @@
     }
 </script>
 
-<div class="max-w-2xl space-y-6 p-8">
-    <a href="/admin" class="text-sm underline">← Admin</a>
-    <h1 class="text-2xl font-bold">Kota</h1>
+<div class="mx-auto w-full max-w-[1440px] space-y-6 p-4 lg:p-8">
+    <PageHeader
+        title="Manajemen Kota"
+        subtitle="Kelola daftar kota operasional dan ketersediaan layanan."
+        backHref="/admin"
+        backLabel="Admin Dashboard"
+    />
 
-    <form onsubmit={add} class="flex gap-3">
-        <input bind:value={name} placeholder="Nama kota baru" class="h-12 flex-1 rounded border px-3" />
-        <button type="submit" class="h-12 rounded bg-white px-6 font-medium text-black">Tambah</button>
-    </form>
-    {#if errors.name || errors.slug}<p class="text-sm text-red-500">{errors.name ?? errors.slug}</p>{/if}
+    <LockerCard title="Tambah Kota Baru" class="max-w-2xl">
+        <form onsubmit={add} class="flex flex-col gap-3 sm:flex-row">
+            <LockerInput bind:value={name} placeholder="Nama kota baru" class="flex-1" />
+            <LockerButton type="submit" variant="primary" class="w-full sm:w-auto">
+                Tambah
+            </LockerButton>
+        </form>
+        {#if errors.name || errors.slug}
+            <ErrorBanner message={errors.name ?? errors.slug} class="mt-3" />
+        {/if}
+    </LockerCard>
 
-    <table class="w-full text-left text-sm">
+    <LockerTable class="max-w-3xl">
         <thead>
-        <tr class="border-b"><th class="py-2">Kota</th><th>Slug</th><th>Status</th><th></th></tr>
+            <tr>
+                <th>Kota</th>
+                <th>Slug</th>
+                <th>Status</th>
+                <th class="text-right">Aksi</th>
+            </tr>
         </thead>
         <tbody>
-        {#each cities as c (c.id)}
-            <tr class="border-b">
-                <td class="py-2">{c.name}</td>
-                <td class="font-mono">{c.slug}</td>
-                <td>{c.is_available ? 'Tersedia' : 'Segera hadir'}</td>
-                <td>
-                    <button class="underline" onclick={() => toggle(c)}>
-                        {c.is_available ? 'Nonaktifkan' : 'Aktifkan'}
-                    </button>
-                </td>
-            </tr>
-        {/each}
+            {#each cities as c (c.id)}
+                <tr>
+                    <td class="font-medium text-black">{c.name}</td>
+                    <td class="font-mono text-[13px] text-[#545454]">{c.slug}</td>
+                    <td>
+                        <StatusBadge
+                            variant={c.is_available ? 'secure' : 'neutral'}
+                            label={c.is_available ? 'Tersedia' : 'Segera hadir'}
+                        />
+                    </td>
+                    <td class="text-right">
+                        <LockerButton variant="secondary" size="compact" onclick={() => toggle(c)}>
+                            {c.is_available ? 'Nonaktifkan' : 'Aktifkan'}
+                        </LockerButton>
+                    </td>
+                </tr>
+            {/each}
         </tbody>
-    </table>
+    </LockerTable>
 </div>

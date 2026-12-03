@@ -1,6 +1,17 @@
 <script lang="ts">
     import { router } from '@inertiajs/svelte';
     import { onMount } from 'svelte';
+    import {
+        ErrorBanner,
+        LockerButton,
+        LockerCard,
+        LockerInput,
+        LockerSelect,
+        LockerTable,
+        PageHeader,
+        StatusBadge,
+    } from '@/components/lockerit';
+    import { doorStatusMeta, lockerStatusMeta } from '@/lib/lockerit';
     import { listen } from '@/realtime';
 
     type Locker = {
@@ -36,62 +47,85 @@
     }
 </script>
 
-<div class="space-y-6 p-8">
-    <a href="/admin" class="text-sm underline">← Admin</a>
-    <h1 class="text-2xl font-bold">Loker</h1>
+<div class="mx-auto w-full max-w-[1440px] space-y-6 p-4 lg:p-8">
+    <PageHeader
+        title="Manajemen Loker"
+        subtitle="Tambah unit loker baru dan kelola status perawatan."
+        backHref="/admin"
+        backLabel="Admin Dashboard"
+    />
 
-    <form onsubmit={add} class="flex max-w-3xl flex-wrap items-end gap-3">
-        <label class="block">
-            <span class="text-sm">Lokasi</span>
-            <select bind:value={form.location_id} class="mt-1 block h-12 rounded border bg-black px-3">
-                {#each locations as l (l.id)}<option value={l.id}>{l.city} - {l.name}</option>{/each}
-            </select>
-        </label>
-        <label class="block">
-            <span class="text-sm">Ukuran</span>
-            <select bind:value={form.size} class="mt-1 block h-12 rounded border bg-black px-3">
-                <option value="SMALL">Kecil</option>
-                <option value="MEDIUM">Sedang</option>
-                <option value="LARGE">Besar</option>
-            </select>
-        </label>
-        <label class="block">
-            <span class="text-sm">Jumlah</span>
-            <input type="number" min="1" max="50" bind:value={form.count} class="mt-1 block h-12 w-24 rounded border px-3" />
-        </label>
-        <button type="submit" class="h-12 rounded bg-white px-6 font-medium text-black">Tambah loker</button>
-    </form>
+    <LockerCard title="Tambah Loker">
+        <form onsubmit={add} class="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end">
+            <label class="block flex-1 sm:min-w-[220px]">
+                <span class="text-xs font-semibold uppercase tracking-[0.02em] text-[#545454]">Lokasi</span>
+                <LockerSelect bind:value={form.location_id} class="mt-1">
+                    {#each locations as l (l.id)}<option value={l.id}>{l.city} - {l.name}</option>{/each}
+                </LockerSelect>
+            </label>
+            <label class="block sm:w-40">
+                <span class="text-xs font-semibold uppercase tracking-[0.02em] text-[#545454]">Ukuran</span>
+                <LockerSelect bind:value={form.size} class="mt-1">
+                    <option value="SMALL">Kecil</option>
+                    <option value="MEDIUM">Sedang</option>
+                    <option value="LARGE">Besar</option>
+                </LockerSelect>
+            </label>
+            <label class="block sm:w-28">
+                <span class="text-xs font-semibold uppercase tracking-[0.02em] text-[#545454]">Jumlah</span>
+                <LockerInput type="number" min="1" max="50" bind:value={form.count} class="mt-1 font-mono" />
+            </label>
+            <LockerButton type="submit" variant="primary" class="w-full sm:w-auto">
+                Tambah loker
+            </LockerButton>
+        </form>
+        <ErrorBanner errors={errors} class="mt-4" />
+    </LockerCard>
 
-    {#each Object.values(errors) as msg}<p class="text-sm text-red-500">{msg}</p>{/each}
-
-    <table class="w-full text-left text-sm">
+    <LockerTable>
         <thead>
-        <tr class="border-b">
-            <th class="py-2">Lokasi</th>
-            <th>No.</th>
-            <th>Ukuran</th>
-            <th>Status</th>
-            <th>Pintu</th>
-            <th></th>
-        </tr>
+            <tr>
+                <th>Lokasi</th>
+                <th>No.</th>
+                <th>Ukuran</th>
+                <th>Status</th>
+                <th>Pintu</th>
+                <th class="text-right">Aksi</th>
+            </tr>
         </thead>
         <tbody>
-        {#each lockers as locker (locker.id)}
-            <tr class="border-b">
-                <td class="py-2">{locker.location}</td>
-                <td class="font-mono">{locker.number}</td>
-                <td>{locker.size}</td>
-                <td class="font-mono">{locker.status}</td>
-                <td class="font-mono">{locker.door}</td>
-                <td>
-                    {#if locker.status === 'AVAILABLE'}
-                        <button class="underline" onclick={() => toggle(locker)}>Set perawatan</button>
-                    {:else if locker.status === 'MAINTENANCE'}
-                        <button class="underline" onclick={() => toggle(locker)}>Aktifkan lagi</button>
-                    {/if}
-                </td>
-            </tr>
-        {/each}
+            {#each lockers as locker (locker.id)}
+                {@const sMeta = lockerStatusMeta[locker.status]}
+                {@const dMeta = doorStatusMeta[locker.door]}
+                <tr>
+                    <td class="font-medium text-black">{locker.location}</td>
+                    <td class="font-mono text-[13px] font-semibold text-black">{locker.number}</td>
+                    <td class="font-mono text-xs">{locker.size}</td>
+                    <td>
+                        <StatusBadge
+                            variant={sMeta?.variant ?? 'neutral'}
+                            label={sMeta?.label ?? locker.status}
+                        />
+                    </td>
+                    <td>
+                        <StatusBadge
+                            variant={dMeta?.variant ?? 'neutral'}
+                            label={locker.door}
+                        />
+                    </td>
+                    <td class="text-right">
+                        {#if locker.status === 'AVAILABLE'}
+                            <LockerButton variant="secondary" size="compact" onclick={() => toggle(locker)}>
+                                Set perawatan
+                            </LockerButton>
+                        {:else if locker.status === 'MAINTENANCE'}
+                            <LockerButton variant="accent" size="compact" onclick={() => toggle(locker)}>
+                                Aktifkan lagi
+                            </LockerButton>
+                        {/if}
+                    </td>
+                </tr>
+            {/each}
         </tbody>
-    </table>
+    </LockerTable>
 </div>
