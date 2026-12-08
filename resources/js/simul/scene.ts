@@ -64,10 +64,25 @@ export function createLockerScene(canvas: HTMLCanvasElement): LockerScene {
     floor.receiveShadow = true;
     scene.add(floor);
 
-    const bodyMat = new THREE.MeshStandardMaterial({ color: '#2b2b2b', roughness: 0.55, metalness: 0.4 });
-    const innerMat = new THREE.MeshStandardMaterial({ color: '#d9d9d9', roughness: 0.8 });
-    const doorMat = new THREE.MeshStandardMaterial({ color: '#FFE500', roughness: 0.45, metalness: 0.2 });
-    const handleMat = new THREE.MeshStandardMaterial({ color: '#000000', roughness: 0.4, metalness: 0.6 });
+    const bodyMat = new THREE.MeshStandardMaterial({
+        color: '#2b2b2b',
+        roughness: 0.55,
+        metalness: 0.4,
+    });
+    const innerMat = new THREE.MeshStandardMaterial({
+        color: '#d9d9d9',
+        roughness: 0.8,
+    });
+    const doorMat = new THREE.MeshStandardMaterial({
+        color: '#FFE500',
+        roughness: 0.45,
+        metalness: 0.2,
+    });
+    const handleMat = new THREE.MeshStandardMaterial({
+        color: '#000000',
+        roughness: 0.4,
+        metalness: 0.6,
+    });
 
     // Badan loker: panel belakang (terang agar isi terlihat), kiri, kanan, atas, bawah, satu rak.
     const locker = new THREE.Group();
@@ -101,7 +116,8 @@ export function createLockerScene(canvas: HTMLCanvasElement): LockerScene {
         const dt = Math.min((time - previousTime) / 1000, 0.1);
         previousTime = time;
         if (Math.abs(target - door.rotation.y) > 0.001) {
-            door.rotation.y += (target - door.rotation.y) * (1 - Math.exp(-dt * 6));
+            door.rotation.y +=
+                (target - door.rotation.y) * (1 - Math.exp(-dt * 6));
             requestRender();
         } else {
             door.rotation.y = target;
@@ -139,7 +155,9 @@ export function createLockerScene(canvas: HTMLCanvasElement): LockerScene {
             scene.traverse((o) => {
                 if (o instanceof THREE.Mesh) {
                     o.geometry.dispose();
-                    const mats = Array.isArray(o.material) ? o.material : [o.material];
+                    const mats = Array.isArray(o.material)
+                        ? o.material
+                        : [o.material];
                     mats.forEach((m) => m.dispose());
                 }
             });

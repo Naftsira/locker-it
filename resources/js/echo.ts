@@ -28,7 +28,8 @@ export function echo() {
             wsHost: import.meta.env.VITE_REVERB_HOST,
             wsPort: port,
             wssPort: port,
-            forceTLS: (import.meta.env.VITE_REVERB_SCHEME ?? 'http') === 'https',
+            forceTLS:
+                (import.meta.env.VITE_REVERB_SCHEME ?? 'http') === 'https',
             enabledTransports: ['ws', 'wss'],
             channelAuthorization: {
                 endpoint: '/broadcasting/auth',

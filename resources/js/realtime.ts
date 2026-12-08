@@ -23,7 +23,7 @@ export function listen(
         timer = setTimeout(() => onEvent(data), delay);
     };
 
-    import('@/echo').then(({ echo }) => {
+    void import('@/echo').then(({ echo }) => {
         if (cancelled) return;
 
         const ch = echo().private(channel);
