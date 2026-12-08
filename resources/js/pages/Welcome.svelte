@@ -7,6 +7,8 @@
     import { dashboard, login, register } from '@/routes';
 
     const auth = $derived(page.props.auth);
+    const isAdmin = $derived(auth.user?.role === 'admin');
+    const homeHref = $derived(isAdmin ? '/admin' : toUrl(dashboard()));
 </script>
 
 <AppHead title="LockerIt - Smart Locker Rental" />
@@ -23,8 +25,8 @@
 
             <nav class="flex items-center gap-3">
                 {#if auth.user}
-                    <LockerButton variant="accent" size="compact" href={toUrl(dashboard())}>
-                        Dashboard
+                    <LockerButton variant="accent" size="compact" href={homeHref}>
+                        {isAdmin ? 'Admin Dashboard' : 'Dashboard'}
                     </LockerButton>
                 {:else}
                     <LockerButton variant="ghost" size="compact" href={toUrl(login())}>
@@ -50,12 +52,14 @@
                 </p>
                 <div class="flex flex-col gap-3 sm:flex-row">
                     {#if auth.user}
-                        <LockerButton variant="accent" href={toUrl(dashboard())}>
-                            Buka Dashboard
+                        <LockerButton variant="accent" href={homeHref}>
+                            {isAdmin ? 'Buka Admin Dashboard' : 'Buka Dashboard'}
                         </LockerButton>
-                        <LockerButton variant="secondary" href="/lokasi">
-                            Cari Lokasi Loker
-                        </LockerButton>
+                        {#if !isAdmin}
+                            <LockerButton variant="secondary" href="/lokasi">
+                                Cari Lokasi Loker
+                            </LockerButton>
+                        {/if}
                     {:else}
                         <LockerButton variant="accent" href={toUrl(register())}>
                             Mulai Sewa Sekarang

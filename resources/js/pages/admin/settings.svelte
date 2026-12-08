@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { untrack } from 'svelte';
     import { router } from '@inertiajs/svelte';
     import {
         LockerButton,
@@ -15,8 +16,8 @@
         errors?: Record<string, string>;
     } = $props();
 
-    let hourlyRate = $state(settings.hourly_rate);
-    let windowMinutes = $state(settings.payment_window_minutes);
+    let hourlyRate = $state(untrack(() => settings.hourly_rate));
+    let windowMinutes = $state(untrack(() => settings.payment_window_minutes));
 
     function save(e: Event) {
         e.preventDefault();

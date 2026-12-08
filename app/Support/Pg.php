@@ -19,7 +19,7 @@ class Pg
         } catch (QueryException $e) {
             $state = $e->errorInfo[0] ?? null;
             $raw = $e->errorInfo[2] ?? $e->getMessage();
-            $message = preg_replace('/^ERROR:\s*/', '', strtok($raw, "\n"));
+            $message = preg_replace('/^ERROR:\s*/', '', strtok($raw, "\n") ?: $raw);
 
             return match ($state) {
                 'LK403' => abort(403, $message),

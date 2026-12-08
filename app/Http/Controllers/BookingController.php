@@ -2,23 +2,23 @@
 
 namespace App\Http\Controllers;
 
+use App\Events\PaymentSubmitted;
 use App\Support\Pg;
 use App\Support\Qris;
+use App\Support\Realtime;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
-use App\Events\PaymentSubmitted;
-use App\Support\Realtime;
 
 class BookingController extends Controller
 {
     public function index(Request $request): Response
     {
 
-        $rows = DB::select("
+        $rows = DB::select('
             SELECT b.id, b.status, b.duration_hours, b.total_price,
                    l.name AS location, k.locker_number
             FROM bookings b
@@ -27,7 +27,7 @@ class BookingController extends Controller
             WHERE b.user_id = ?
             ORDER BY b.id DESC
             LIMIT 20
-        ", [$request->user()->id]);
+        ', [$request->user()->id]);
 
         return Inertia::render('bookings/index', [
             'bookings' => array_map(fn ($b) => [
@@ -56,6 +56,7 @@ class BookingController extends Controller
             [$request->user()->id, $d['locker_id'], $d['duration_hours'], $qr]
         ));
         Realtime::lockers([(int) $d['locker_id']]);
+
         return redirect()->route('bookings.show', (int) $row->id);
     }
 
@@ -107,8 +108,8 @@ class BookingController extends Controller
             'reference' => ['nullable', 'string', 'max:100'],
         ]);
 
-
         $path = $request->file('proof')->store('payment-proofs');
+        abort_if($path === false, 500, 'Gagal menyimpan bukti pembayaran.');
 
         try {
             Pg::run(fn () => DB::select(
@@ -120,6 +121,7 @@ class BookingController extends Controller
             throw $e;
         }
         Realtime::booking([$id], PaymentSubmitted::class);
+
         return redirect()->route('bookings.show', $id);
     }
 }

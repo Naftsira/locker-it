@@ -1,0 +1,28 @@
+services:
+  app:
+    build: .
+    image: lockerit:latest
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8081:80"
+    volumes:
+      - ./.env:/app/.env:ro
+      - ./public/build:/app/public/build:ro
+      - lockerit-storage:/app/storage
+    mem_limit: 320m
+
+  reverb:
+    image: lockerit:latest
+    command: ["php", "artisan", "reverb:start", "--host=0.0.0.0", "--port=8080"]
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8082:8080"
+    volumes:
+      - ./.env:/app/.env:ro
+      - lockerit-storage:/app/storage
+    mem_limit: 160m
+    depends_on:
+      - app
+
+volumes:
+  lockerit-storage:

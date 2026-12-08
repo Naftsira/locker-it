@@ -14,13 +14,13 @@ class LocationController extends Controller
 {
     public function index(): Response
     {
-        $rows = DB::select("
+        $rows = DB::select('
             SELECT l.id, l.city_id, c.name AS city, l.name, l.address,
                    l.latitude, l.longitude, l.is_active::int AS is_active
             FROM locations l
             JOIN cities c ON c.id = l.city_id
             ORDER BY c.name, l.name
-        ");
+        ');
 
         return Inertia::render('admin/locations', [
             'locations' => array_map(fn ($l) => [
@@ -76,6 +76,9 @@ class LocationController extends Controller
         return back();
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function rules(Request $request, ?int $id = null): array
     {
         return [

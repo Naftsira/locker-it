@@ -20,7 +20,12 @@ class ReportController extends Controller
         // Hemat Neon: tidak ada scheduler; MV disegarkan saat laporan dibuka bila sudah basi.
         if ($last === null || time() - (int) $last >= 86400) {
             try {
-                $this->refresh();
+                Cache::lock('reports:refresh', 300)->get(function (): void {
+                    $latest = Cache::get(self::KEY);
+                    if ($latest === null || time() - (int) $latest >= 86400) {
+                        $this->refresh();
+                    }
+                });
                 $last = Cache::get(self::KEY);
             } catch (\Throwable $e) {
                 report($e);
@@ -51,7 +56,7 @@ class ReportController extends Controller
 
     public function refreshNow(): RedirectResponse
     {
-        $this->refresh();
+        Cache::lock('reports:refresh', 300)->get(fn () => $this->refresh());
 
         return back();
     }

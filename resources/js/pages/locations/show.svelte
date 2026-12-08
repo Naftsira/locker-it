@@ -9,7 +9,7 @@
         PageHeader,
         StatusBadge,
     } from '@/components/lockerit';
-    import { formatRp, lockerStatusMeta } from '@/lib/lockerit';
+    import { formatRp, lockerStatusMeta, sizeLabelMap } from '@/lib/lockerit';
     import { listen } from '@/realtime';
 
     type Locker = { id: number; number: string; size: 'SMALL' | 'MEDIUM' | 'LARGE'; status: string };
@@ -27,7 +27,6 @@
     } = $props();
 
     const sizes: Locker['size'][] = ['SMALL', 'MEDIUM', 'LARGE'];
-    const sizeLabel = { SMALL: 'Kecil', MEDIUM: 'Sedang', LARGE: 'Besar' };
 
     let selectedId = $state<number | null>(null);
     let hours = $state(1);
@@ -37,11 +36,16 @@
 
     const selected = $derived(lockers.find((l) => l.id === selectedId && l.status === 'AVAILABLE') ?? null);
     const estimate = $derived(hourlyRate !== null ? hourlyRate * (Number(hours) || 0) : null);
+    const groupedLockers = $derived(
+        sizes
+            .map((size) => ({ size, items: lockers.filter((l) => l.size === size) }))
+            .filter((g) => g.items.length > 0),
+    );
 
-    function badge(status: string) {
-        if (status === 'AVAILABLE') return { text: 'Tersedia', cls: 'bg-[#E8F5E9] text-[#0E8345]' };
-        if (status === 'MAINTENANCE') return { text: 'Perawatan', cls: 'bg-[#FFF3E0] text-[#E57E00]' };
-        return { text: 'Tidak tersedia', cls: 'bg-[#EEEEEE] text-[#1F1F1F]' };
+    function statusLabel(status: string): string {
+        if (status === 'AVAILABLE') return 'Tersedia';
+        if (status === 'MAINTENANCE') return 'Perawatan';
+        return 'Tidak tersedia';
     }
 
     function order() {
@@ -81,7 +85,7 @@
                         </p>
                         <div class="mt-1 flex h-12 items-center gap-2 rounded border border-black bg-[#FFE500] px-4 font-mono text-sm font-bold text-black">
                             <span>{selected.number}</span>
-                            <span class="font-sans text-xs font-semibold">({sizeLabel[selected.size]})</span>
+                            <span class="font-sans text-xs font-semibold">({sizeLabelMap[selected.size]})</span>
                         </div>
                     </div>
 
@@ -129,13 +133,11 @@
 
     <LockerCard title="Daftar Loker">
         <div class="space-y-8">
-            {#each sizes as size}
-                {@const group = lockers.filter((l) => l.size === size)}
-                {#if group.length}
+            {#each groupedLockers as { size, items: group } (size)}
                     <div>
                         <div class="flex items-center justify-between border-b border-[#E2E2E2] pb-2">
                             <h3 class="text-xs font-semibold uppercase tracking-[0.02em] text-[#545454]">
-                                Ukuran {sizeLabel[size]}
+                                Ukuran {sizeLabelMap[size]}
                             </h3>
                             <span class="font-mono text-xs text-[#545454]">{group.length} unit</span>
                         </div>
@@ -144,7 +146,7 @@
                             style="display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 16px;"
                         >
                             {#each group as locker (locker.id)}
-                                {@const b = badge(locker.status)}
+                                {@const label = statusLabel(locker.status)}
                                 {@const meta = lockerStatusMeta[locker.status]}
                                 {#if locker.status === 'AVAILABLE'}
                                     <button
@@ -160,7 +162,7 @@
                                         <div class="mt-2.5">
                                             <StatusBadge
                                                 variant={selectedId === locker.id ? 'active' : (meta?.variant ?? 'secure')}
-                                                label={selectedId === locker.id ? 'Dipilih' : b.text}
+                                                label={selectedId === locker.id ? 'Dipilih' : label}
                                             />
                                         </div>
                                     </button>
@@ -170,7 +172,7 @@
                                         <div class="mt-2.5">
                                             <StatusBadge
                                                 variant={meta?.variant ?? 'neutral'}
-                                                label={b.text}
+                                                label={label}
                                             />
                                         </div>
                                     </div>
@@ -178,7 +180,6 @@
                             {/each}
                         </div>
                     </div>
-                {/if}
             {/each}
         </div>
     </LockerCard>

@@ -21,7 +21,11 @@ class Realtime
         }
     }
 
-    /** Booking berubah: kabari pemiliknya, admin, dan semua pemirsa loker terkait. */
+    /**
+     * Booking berubah: kabari pemiliknya, admin, dan semua pemirsa loker terkait.
+     *
+     * @param  int[]  $bookingIds
+     */
     public static function booking(array $bookingIds, string $eventClass): void
     {
         if ($bookingIds === []) {
@@ -45,7 +49,11 @@ class Realtime
         }
     }
 
-    /** Status loker berubah tanpa booking (reservasi baru, maintenance). */
+    /**
+     * Status loker berubah tanpa booking (reservasi baru, maintenance).
+     *
+     * @param  int[]  $lockerIds
+     */
     public static function lockers(array $lockerIds): void
     {
         if ($lockerIds === []) {
@@ -83,8 +91,11 @@ class Realtime
         }
     }
 
+    /**
+     * @param  int[]  $ids
+     */
     private static function pgArray(array $ids): string
     {
-        return '{' . implode(',', array_map('intval', $ids)) . '}';
+        return '{'.implode(',', array_map('intval', $ids)).'}';
     }
 }

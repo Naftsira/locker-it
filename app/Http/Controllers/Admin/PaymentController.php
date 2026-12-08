@@ -2,8 +2,11 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Events\PaymentRejected;
+use App\Events\PaymentVerified;
 use App\Http\Controllers\Controller;
 use App\Support\Pg;
+use App\Support\Realtime;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -12,14 +15,15 @@ use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
-use App\Events\PaymentRejected;
-use App\Events\PaymentVerified;
-use App\Support\Realtime;
 
 class PaymentController extends Controller
 {
-    public function index(): Response
+    public function index(Request $request): Response
     {
+        $data = $request->validate(['page' => ['sometimes', 'integer', 'min:1', 'max:2147483647']]);
+        $page = (int) ($data['page'] ?? 1);
+        $perPage = 25;
+
         $rows = DB::select(<<<'SQL'
             SELECT p.id, p.booking_id, p.amount, p.payment_reference,
                    to_char(p.submitted_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') AS submitted_at,
@@ -31,8 +35,9 @@ class PaymentController extends Controller
             JOIN lockers k ON k.id = b.locker_id
             JOIN locations l ON l.id = k.location_id
             WHERE p.status = 'SUBMITTED'
-            ORDER BY p.submitted_at
-            SQL);
+            ORDER BY p.submitted_at, p.id
+            LIMIT ? OFFSET ?
+            SQL, [$perPage + 1, ($page - 1) * $perPage]);
 
         return Inertia::render('admin/payments', [
             'payments' => array_map(fn ($r) => [
@@ -46,7 +51,9 @@ class PaymentController extends Controller
                 'location' => $r->location,
                 'locker' => $r->locker_number,
                 'duration_hours' => (int) $r->duration_hours,
-            ], $rows),
+            ], array_slice($rows, 0, $perPage)),
+            'page' => $page,
+            'hasMore' => count($rows) > $perPage,
         ]);
     }
 

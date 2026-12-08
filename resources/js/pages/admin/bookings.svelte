@@ -8,7 +8,7 @@
         PageHeader,
         StatusBadge,
     } from '@/components/lockerit';
-    import { bookingStatusMeta, formatRp, paymentStatusMeta } from '@/lib/lockerit';
+    import { bookingStatusMeta, formatRp, formatWib, paymentStatusMeta } from '@/lib/lockerit';
     import { listen } from '@/realtime';
 
     type B = {
@@ -43,15 +43,6 @@
 
     const url = (p: number, s: string | null) =>
         `/admin/bookings?${new URLSearchParams({ ...(s ? { status: s } : {}), page: String(p) })}`;
-
-    const fmt = (iso: string | null) =>
-        iso
-            ? new Date(iso).toLocaleString('id-ID', {
-                timeZone: 'Asia/Jakarta',
-                dateStyle: 'short',
-                timeStyle: 'short',
-            })
-            : '-';
 
     onMount(() =>
         listen(
@@ -152,8 +143,8 @@
                                 <span class="font-mono text-xs text-[#545454]">-</span>
                             {/if}
                         </td>
-                        <td class="font-mono text-xs text-[#545454]">{fmt(b.start_at)}</td>
-                        <td class="font-mono text-xs text-[#545454]">{fmt(b.end_at)}</td>
+                        <td class="font-mono text-xs text-[#545454]">{formatWib(b.start_at, { dateStyle: 'short', withSuffix: false, fallback: '-' })}</td>
+                        <td class="font-mono text-xs text-[#545454]">{formatWib(b.end_at, { dateStyle: 'short', withSuffix: false, fallback: '-' })}</td>
                     </tr>
                 {/each}
             </tbody>

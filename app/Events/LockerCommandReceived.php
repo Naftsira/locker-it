@@ -21,8 +21,8 @@ class LockerCommandReceived implements ShouldBroadcastNow
     public function broadcastOn(): array
     {
         return [
-            new PrivateChannel('locker.' . $this->lockerId),
-            new PrivateChannel('user.' . $this->userId),
+            new PrivateChannel('locker.'.$this->lockerId),
+            new PrivateChannel('user.'.$this->userId),
         ];
     }
 
@@ -31,6 +31,9 @@ class LockerCommandReceived implements ShouldBroadcastNow
         return 'locker.command';
     }
 
+    /**
+     * @return array{locker_id: int, command: string, door: string}
+     */
     public function broadcastWith(): array
     {
         return [

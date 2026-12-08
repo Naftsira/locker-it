@@ -1,20 +1,19 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-use Inertia\Inertia;
-use App\Http\Controllers\LocationController;
-use App\Http\Controllers\Admin\LockerController as AdminLockerController;
-use App\Http\Controllers\Admin\SettingController;
+use App\Http\Controllers\Admin\BookingController as AdminBookingController;
 use App\Http\Controllers\Admin\CityController;
+use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\LocationController as AdminLocationController;
-use App\Http\Controllers\BookingController;
+use App\Http\Controllers\Admin\LockerController as AdminLockerController;
 use App\Http\Controllers\Admin\PaymentController;
+use App\Http\Controllers\Admin\ReportController;
+use App\Http\Controllers\Admin\SettingController;
+use App\Http\Controllers\BookingController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\LocationController;
 use App\Http\Controllers\LockerCommandController;
 use App\Http\Controllers\SimulController;
-use App\Http\Controllers\Admin\BookingController as AdminBookingController;
-use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
-use App\Http\Controllers\Admin\ReportController;
+use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'Welcome')->name('home');
 
@@ -53,10 +52,13 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::post('/reports/refresh', [ReportController::class, 'refreshNow'])->name('reports.refresh');
 });
 
-Route::middleware('auth')->get('/lokasi', [LocationController::class, 'index'])
-    ->name('locations.index');
+Route::middleware(['auth', 'role:customer'])->group(function () {
+    Route::get('/lokasi', [LocationController::class, 'cities'])->name('locations.index');
+    Route::get('/lokasi/kota/{slug}', [LocationController::class, 'index'])
+        ->where('slug', '[a-z0-9-]+')->name('locations.city');
+    Route::get('/lokasi/{id}', [LocationController::class, 'show'])
+        ->whereNumber('id')->name('locations.show');
 
-Route::middleware('auth')->group(function () {
     Route::get('/bookings', [BookingController::class, 'index'])->name('bookings.index');
     Route::post('/bookings', [BookingController::class, 'store'])->name('bookings.store');
     Route::get('/bookings/{id}', [BookingController::class, 'show'])
@@ -67,9 +69,5 @@ Route::middleware('auth')->group(function () {
         ->whereNumber('id')->middleware('throttle:30,1')->name('bookings.command');
     Route::get('/simul', SimulController::class)->name('simul');
 });
-
-Route::middleware('auth')->get('/lokasi/{id}', [LocationController::class, 'show'])
-    ->whereNumber('id')
-    ->name('locations.show');
 
 require __DIR__.'/settings.php';

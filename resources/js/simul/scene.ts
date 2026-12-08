@@ -89,14 +89,27 @@ export function createLockerScene(canvas: HTMLCanvasElement): LockerScene {
     scene.add(locker);
 
     let target = 0;
-    const clock = new THREE.Clock();
+    let frame: number | null = null;
+    let previousTime = 0;
 
-    renderer.setAnimationLoop(() => {
-        const dt = Math.min(clock.getDelta(), 0.1);
-        door.rotation.y += (target - door.rotation.y) * (1 - Math.exp(-dt * 6));
+    function requestRender() {
+        if (frame === null) frame = requestAnimationFrame(render);
+    }
+
+    function render(time: number) {
+        frame = null;
+        const dt = Math.min((time - previousTime) / 1000, 0.1);
+        previousTime = time;
+        if (Math.abs(target - door.rotation.y) > 0.001) {
+            door.rotation.y += (target - door.rotation.y) * (1 - Math.exp(-dt * 6));
+            requestRender();
+        } else {
+            door.rotation.y = target;
+        }
         controls.update();
         renderer.render(scene, camera);
-    });
+    }
+    controls.addEventListener('change', requestRender);
 
     const resize = () => {
         const w = canvas.clientWidth;
@@ -105,6 +118,7 @@ export function createLockerScene(canvas: HTMLCanvasElement): LockerScene {
         renderer.setSize(w, h, false);
         camera.aspect = w / h;
         camera.updateProjectionMatrix();
+        requestRender();
     };
     const observer = new ResizeObserver(resize);
     observer.observe(canvas);
@@ -114,9 +128,12 @@ export function createLockerScene(canvas: HTMLCanvasElement): LockerScene {
         setDoor(open, instant = false) {
             target = open ? OPEN_ANGLE : 0;
             if (instant) door.rotation.y = target;
+            previousTime = performance.now();
+            requestRender();
         },
         dispose() {
-            renderer.setAnimationLoop(null);
+            if (frame !== null) cancelAnimationFrame(frame);
+            controls.removeEventListener('change', requestRender);
             observer.disconnect();
             controls.dispose();
             scene.traverse((o) => {

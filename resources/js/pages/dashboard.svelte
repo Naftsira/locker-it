@@ -9,7 +9,7 @@
         PageHeader,
         StatusBadge,
     } from '@/components/lockerit';
-    import { bookingStatusMeta, doorStatusMeta, formatRp } from '@/lib/lockerit';
+    import { bookingStatusMeta, doorStatusMeta, formatRp, formatWib } from '@/lib/lockerit';
     import { listen } from '@/realtime';
 
     type Current = {
@@ -64,15 +64,6 @@
         CANCELLED: 'Dibatalkan',
         REJECTED: 'Ditolak',
     };
-
-    const fmt = (iso: string | null) =>
-        iso
-            ? new Date(iso).toLocaleString('id-ID', {
-            timeZone: 'Asia/Jakarta',
-            dateStyle: 'medium',
-            timeStyle: 'short',
-        }) + ' WIB'
-            : '';
 
     // Hitung mundur dimulai ulang tiap data sewa berganti (termasuk lewat event).
     $effect(() => {
@@ -149,8 +140,8 @@
                             </p>
                         </div>
                         <div class="space-y-1 text-sm text-[#545454]">
-                            <p>Mulai: <span class="font-mono text-[#1F1F1F]">{fmt(current.start_at)}</span></p>
-                            <p>Berakhir: <span class="font-mono text-[#1F1F1F]">{fmt(current.end_at)}</span></p>
+                            <p>Mulai: <span class="font-mono text-[#1F1F1F]">{formatWib(current.start_at)}</span></p>
+                            <p>Berakhir: <span class="font-mono text-[#1F1F1F]">{formatWib(current.end_at)}</span></p>
                         </div>
                     </div>
 

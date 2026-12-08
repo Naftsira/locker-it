@@ -10,7 +10,7 @@
         PageHeader,
         StatusBadge,
     } from '@/components/lockerit';
-    import { bookingStatusMeta, formatRp } from '@/lib/lockerit';
+    import { bookingStatusMeta, formatRp, formatWib } from '@/lib/lockerit';
     import { listen } from '@/realtime';
 
     type Booking = {
@@ -37,7 +37,7 @@
         errors = {},
     }: { booking: Booking; userId: number; errors?: Record<string, string> } = $props();
 
-    let left = $state(booking.seconds_left);
+    let left = $state<number | null>(null);
     let qrUrl = $state('');
     let file = $state<File | null>(null);
     let reference = $state('');
@@ -57,15 +57,6 @@
         REJECTED: 'Pembayaran ditolak',
     };
 
-    const fmt = (iso: string | null) =>
-        iso
-            ? new Date(iso).toLocaleString('id-ID', {
-            timeZone: 'Asia/Jakarta',
-            dateStyle: 'medium',
-            timeStyle: 'short',
-        }) + ' WIB'
-            : '';
-
     $effect(() => {
         if (booking.status === 'AWAITING_PAYMENT' && booking.qr_payload) {
             QRCode.toDataURL(booking.qr_payload, { width: 320, margin: 2, errorCorrectionLevel: 'M' }).then(
@@ -74,8 +65,11 @@
         }
     });
 
-    onMount(() => {
-        if (left === null) return;
+    $effect(() => {
+        const start = booking.seconds_left;
+        left = start;
+        if (start === null) return;
+
         const t = setInterval(() => {
             if (left !== null && left > 0) left -= 1;
             if (left === 0) {
@@ -83,6 +77,7 @@
                 router.reload({ headers: { 'X-Sweep': 'force' } });
             }
         }, 1000);
+
         return () => clearInterval(t);
     });
     onMount(() =>
@@ -141,13 +136,13 @@
             {#if booking.start_at}
                 <div class="sm:col-span-2">
                     <dt class="text-xs font-semibold uppercase tracking-[0.02em] text-[#545454]">Mulai</dt>
-                    <dd class="mt-1 font-mono text-sm text-[#1F1F1F]">{fmt(booking.start_at)}</dd>
+                    <dd class="mt-1 font-mono text-sm text-[#1F1F1F]">{formatWib(booking.start_at)}</dd>
                 </div>
             {/if}
             {#if booking.end_at}
                 <div class="sm:col-span-2">
                     <dt class="text-xs font-semibold uppercase tracking-[0.02em] text-[#545454]">Berakhir</dt>
-                    <dd class="mt-1 font-mono text-sm text-[#1F1F1F]">{fmt(booking.end_at)}</dd>
+                    <dd class="mt-1 font-mono text-sm text-[#1F1F1F]">{formatWib(booking.end_at)}</dd>
                 </div>
             {/if}
         </dl>

@@ -16,7 +16,7 @@ class LockerStatusChanged implements ShouldBroadcastNow
     public function broadcastOn(): array
     {
         return [
-            new PrivateChannel('location.' . $this->locationId),
+            new PrivateChannel('location.'.$this->locationId),
             new PrivateChannel('admin'),
         ];
     }
@@ -26,6 +26,9 @@ class LockerStatusChanged implements ShouldBroadcastNow
         return 'locker.status';
     }
 
+    /**
+     * @return array{locker_id: int}
+     */
     public function broadcastWith(): array
     {
         return ['locker_id' => $this->lockerId];

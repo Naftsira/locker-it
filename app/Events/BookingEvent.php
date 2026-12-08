@@ -17,10 +17,13 @@ abstract class BookingEvent implements ShouldBroadcastNow
     {
         return [
             new PrivateChannel('admin'),
-            new PrivateChannel('user.' . $this->userId),
+            new PrivateChannel('user.'.$this->userId),
         ];
     }
 
+    /**
+     * @return array{booking_id: int}
+     */
     public function broadcastWith(): array
     {
         return ['booking_id' => $this->bookingId];

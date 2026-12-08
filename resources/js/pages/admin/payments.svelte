@@ -11,8 +11,10 @@
         ProofModalButton,
         StatusBadge,
     } from '@/components/lockerit';
-    import { formatRp } from '@/lib/lockerit';
+    import { formatRp, formatWib } from '@/lib/lockerit';
     import { listen } from '@/realtime';
+
+    import { index as paymentsIndex } from '@/routes/admin/payments';
 
     type P = {
         id: number;
@@ -27,22 +29,15 @@
         duration_hours: number;
     };
 
-    let { payments, errors = {} }: { payments: P[]; errors?: Record<string, string> } = $props();
+    let { payments, page, hasMore, errors = {} }: { payments: P[]; page: number; hasMore: boolean; errors?: Record<string, string> } = $props();
 
     let rejectingId = $state<number | null>(null);
     let reason = $state('');
     onMount(() =>
         listen('admin', ['.payment.submitted', '.payment.verified', '.payment.rejected'], () =>
-            router.reload({ only: ['payments'] }),
+            router.reload({ only: ['payments', 'hasMore'] }),
         ),
     );
-
-    const fmt = (iso: string) =>
-        new Date(iso).toLocaleString('id-ID', {
-            timeZone: 'Asia/Jakarta',
-            dateStyle: 'medium',
-            timeStyle: 'short',
-        }) + ' WIB';
 
     function approve(p: P) {
         router.post(`/admin/payments/${p.id}/review`, { approve: true }, { preserveScroll: true });
@@ -73,7 +68,7 @@
         {#snippet actions()}
             <StatusBadge
                 variant={payments.length > 0 ? 'active' : 'neutral'}
-                label={`${payments.length} menunggu`}
+                label={`${payments.length} di halaman ini`}
             />
         {/snippet}
     </PageHeader>
@@ -82,7 +77,7 @@
 
     {#if payments.length === 0}
         <LockerCard>
-            <p class="text-sm text-[#545454]">Tidak ada pembayaran yang menunggu verifikasi.</p>
+            <p class="text-sm text-[#545454]">Tidak ada pembayaran yang menunggu verifikasi di halaman ini.</p>
         </LockerCard>
     {:else}
         <LockerTable>
@@ -114,7 +109,7 @@
                         <td class="font-mono text-[13px]">{p.duration_hours} jam</td>
                         <td class="font-mono text-[13px] font-semibold text-black">{formatRp(p.amount)}</td>
                         <td class="font-mono text-[13px]">{p.reference ?? '-'}</td>
-                        <td class="font-mono text-xs text-[#545454]">{fmt(p.submitted_at)}</td>
+                        <td class="font-mono text-xs text-[#545454]">{formatWib(p.submitted_at)}</td>
                         <td>
                             <ProofModalButton
                                 href={`/admin/payments/${p.id}/proof`}
@@ -168,5 +163,15 @@
                 {/each}
             </tbody>
         </LockerTable>
+    {/if}
+    {#if page > 1 || hasMore}
+        <nav aria-label="Halaman pembayaran">
+            {#if page > 1}
+                <LockerButton variant="secondary" size="compact" href={paymentsIndex.url({ query: { page: page - 1 } })}>Sebelumnya</LockerButton>
+            {/if}
+            {#if hasMore}
+                <LockerButton variant="secondary" size="compact" href={paymentsIndex.url({ query: { page: page + 1 } })}>Berikutnya</LockerButton>
+            {/if}
+        </nav>
     {/if}
 </div>
