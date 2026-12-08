@@ -1,4 +1,5 @@
 <script lang="ts">
+    import AppHead from '@/components/AppHead.svelte';
     import { onMount } from 'svelte';
     import { Link, router } from '@inertiajs/svelte';
     import {
@@ -102,6 +103,8 @@
         router.post(`/bookings/${current.id}/command`, { command }, { preserveScroll: true });
     }
 </script>
+
+<AppHead title="Dashboard" />
 
 <div class="mx-auto w-full max-w-[1440px] space-y-6 p-4 lg:p-8">
     <PageHeader title="Dashboard" subtitle="Pantau sewa aktif, kontrol pintu loker, dan riwayat transaksi.">

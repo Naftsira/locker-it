@@ -27,7 +27,7 @@
     const user = $derived(page.props.auth.user);
 </script>
 
-<AppHead title="Profile settings" />
+<AppHead title="Pengaturan Profil" />
 
 <h1 class="sr-only">Profile settings</h1>
 

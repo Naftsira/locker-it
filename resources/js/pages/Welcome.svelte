@@ -11,7 +11,7 @@
     const homeHref = $derived(isAdmin ? '/admin' : toUrl(dashboard()));
 </script>
 
-<AppHead title="LockerIt - Smart Locker Rental" />
+<AppHead title="Sewa Loker Pintar" />
 
 <div class="min-h-screen bg-[#F6F6F6] text-[#1F1F1F]">
     <header class="border-b border-[#E2E2E2] bg-white">

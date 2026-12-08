@@ -22,7 +22,7 @@
     } = $props();
 </script>
 
-<AppHead title="Email verification" />
+<AppHead title="Verifikasi Email" />
 
 {#if status === 'verification-link-sent'}
     <div class="mb-4 text-center text-sm font-medium text-green-600">

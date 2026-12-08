@@ -26,7 +26,7 @@
     let { passwordRules }: { passwordRules: string } = $props();
 </script>
 
-<AppHead title="Security settings" />
+<AppHead title="Keamanan Akun" />
 
 <h1 class="sr-only">Security settings</h1>
 

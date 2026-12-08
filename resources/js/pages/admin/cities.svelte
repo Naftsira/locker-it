@@ -1,4 +1,5 @@
 <script lang="ts">
+    import AppHead from '@/components/AppHead.svelte';
     import { router } from '@inertiajs/svelte';
     import {
         ErrorBanner,
@@ -24,6 +25,8 @@
         router.post(`/admin/cities/${c.id}/toggle`, {}, { preserveScroll: true });
     }
 </script>
+
+<AppHead title="Manajemen Kota" />
 
 <div class="mx-auto w-full max-w-[1440px] space-y-6 p-4 lg:p-8">
     <PageHeader

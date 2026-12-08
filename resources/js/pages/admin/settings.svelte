@@ -1,4 +1,5 @@
 <script lang="ts">
+    import AppHead from '@/components/AppHead.svelte';
     import { untrack } from 'svelte';
     import { router } from '@inertiajs/svelte';
     import {
@@ -27,6 +28,8 @@
         });
     }
 </script>
+
+<AppHead title="Tarif dan Batas Bayar" />
 
 <div class="mx-auto w-full max-w-[1440px] space-y-6 p-4 lg:p-8">
     <PageHeader

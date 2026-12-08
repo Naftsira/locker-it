@@ -1,4 +1,5 @@
 <script lang="ts">
+    import AppHead from '@/components/AppHead.svelte';
     import { onMount } from 'svelte';
     import 'leaflet/dist/leaflet.css';
     import { LockerButton, LockerCard, PageHeader, StatusBadge } from '@/components/lockerit';
@@ -88,6 +89,8 @@
         return () => map?.remove();
     });
 </script>
+
+<AppHead title={city ? `Lokasi Loker di ${city.name}` : 'Lokasi Loker'} />
 
 <div class="mx-auto w-full max-w-[1440px] space-y-6 p-4 lg:p-8">
     <PageHeader

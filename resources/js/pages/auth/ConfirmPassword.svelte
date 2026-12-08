@@ -17,7 +17,7 @@
     import { store } from '@/routes/password/confirm';
 </script>
 
-<AppHead title="Confirm password" />
+<AppHead title="Konfirmasi Kata Sandi" />
 
 
 <Form {...store.form()} resetOnSuccess>

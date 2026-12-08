@@ -1,4 +1,5 @@
 <script lang="ts">
+    import AppHead from '@/components/AppHead.svelte';
     import { onMount } from 'svelte';
     import { router } from '@inertiajs/svelte';
     import {
@@ -77,6 +78,8 @@
         router.post(`/bookings/${booking.id}/command`, { command }, { preserveScroll: true });
     }
 </script>
+
+<AppHead title="Simulasi Loker" />
 
 <div class="mx-auto w-full max-w-[1440px] space-y-6 p-4 lg:p-8">
     <PageHeader

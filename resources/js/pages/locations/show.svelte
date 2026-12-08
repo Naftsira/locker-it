@@ -1,4 +1,5 @@
 <script lang="ts">
+    import AppHead from '@/components/AppHead.svelte';
     import { router } from '@inertiajs/svelte';
     import { onMount } from 'svelte';
     import {
@@ -53,6 +54,8 @@
         router.post('/bookings', { locker_id: selected.id, duration_hours: hours });
     }
 </script>
+
+<AppHead title={`Sewa Loker di ${location.name}`} />
 
 <div class="mx-auto w-full max-w-[1440px] space-y-6 p-4 lg:p-8">
     <PageHeader

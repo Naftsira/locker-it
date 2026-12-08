@@ -27,7 +27,7 @@
     } = $props();
 </script>
 
-<AppHead title="Reset password" />
+<AppHead title="Atur Ulang Kata Sandi" />
 
 <Form
     {...update.form()}

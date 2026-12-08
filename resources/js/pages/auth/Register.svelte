@@ -21,7 +21,7 @@
     let { passwordRules }: { passwordRules: string } = $props();
 </script>
 
-<AppHead title="Register" />
+<AppHead title="Daftar Akun" />
 
 <Form
     {...store.form()}

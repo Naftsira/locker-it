@@ -1,4 +1,5 @@
 <script lang="ts">
+    import AppHead from '@/components/AppHead.svelte';
     import { onMount } from 'svelte';
     import { Link, router } from '@inertiajs/svelte';
     import {
@@ -50,6 +51,8 @@
         ),
     );
 </script>
+
+<AppHead title="Dashboard Admin" />
 
 <div class="mx-auto w-full max-w-[1440px] space-y-8 p-4 lg:p-8">
     <PageHeader

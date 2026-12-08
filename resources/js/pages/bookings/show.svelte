@@ -1,4 +1,5 @@
 <script lang="ts">
+    import AppHead from '@/components/AppHead.svelte';
     import { onMount } from 'svelte';
     import { router } from '@inertiajs/svelte';
     import QRCode from 'qrcode';
@@ -97,6 +98,8 @@
         );
     }
 </script>
+
+<AppHead title={`Detail Booking #${booking.id}`} />
 
 <div class="mx-auto w-full max-w-3xl space-y-6 p-4 lg:p-8">
     <PageHeader

@@ -1,4 +1,5 @@
 <script lang="ts">
+    import AppHead from '@/components/AppHead.svelte';
     import { Link } from '@inertiajs/svelte';
     import {
         LockerButton,
@@ -19,6 +20,8 @@
 
     let { bookings }: { bookings: Row[] } = $props();
 </script>
+
+<AppHead title="Booking Saya" />
 
 <div class="mx-auto w-full max-w-[1440px] space-y-6 p-4 lg:p-8">
     <PageHeader title="Booking Saya" subtitle="Daftar seluruh transaksi penyewaan loker Anda.">

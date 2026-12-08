@@ -17,7 +17,7 @@
     import Heading from '@/components/Heading.svelte';
 </script>
 
-<AppHead title="Appearance settings" />
+<AppHead title="Pengaturan Tampilan" />
 
 <h1 class="sr-only">Appearance settings</h1>
 

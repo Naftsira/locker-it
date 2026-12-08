@@ -1,4 +1,5 @@
 <script lang="ts">
+    import AppHead from '@/components/AppHead.svelte';
     import { LockerButton, PageHeader, StatusBadge } from '@/components/lockerit';
 
     type City = {
@@ -12,6 +13,8 @@
 
     let { cities }: { cities: City[] } = $props();
 </script>
+
+<AppHead title="Pilih Kota" />
 
 <div class="mx-auto w-full max-w-[1440px] space-y-6 p-4 lg:p-8">
     <PageHeader

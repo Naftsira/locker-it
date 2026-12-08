@@ -24,7 +24,7 @@
     } = $props();
 </script>
 
-<AppHead title="Forgot password" />
+<AppHead title="Lupa Kata Sandi" />
 
 {#if status}
     <div class="mb-4 text-center text-sm font-medium text-green-600">
