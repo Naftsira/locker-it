@@ -29,11 +29,11 @@ class Qris
         usort($items, fn (array $a, array $b) => strcmp($a[0], $b[0]));
 
         $body = implode('', array_map(
-            fn (array $t) => $t[0] . str_pad((string) strlen($t[1]), 2, '0', STR_PAD_LEFT) . $t[1],
+            fn (array $t) => $t[0].str_pad((string) strlen($t[1]), 2, '0', STR_PAD_LEFT).$t[1],
             $items
-        )) . '6304';
+        )).'6304';
 
-        return $body . self::crc16($body);
+        return $body.self::crc16($body);
     }
 
     /** @return array<int, array{0: string, 1: string}> */
@@ -90,7 +90,7 @@ class Qris
     /** Payload demo, bukan QRIS valid. */
     private static function demo(string|int|float $amount): string
     {
-        return 'DEMO-QRIS|AMOUNT=' . number_format((float) $amount, 2, '.', '')
-            . '|NONCE=' . bin2hex(random_bytes(4));
+        return 'DEMO-QRIS|AMOUNT='.number_format((float) $amount, 2, '.', '')
+            .'|NONCE='.bin2hex(random_bytes(4));
     }
 }

@@ -15,7 +15,7 @@ class SweepLockers extends Command
     {
         $r = Sweeper::run();
 
-        $this->info('Dibatalkan: ' . count($r['expired']) . ', selesai: ' . count($r['completed']));
+        $this->info('Dibatalkan: '.count($r['expired']).', selesai: '.count($r['completed']));
 
         return self::SUCCESS;
     }

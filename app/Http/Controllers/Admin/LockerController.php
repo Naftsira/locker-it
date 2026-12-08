@@ -4,15 +4,15 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Support\Pg;
+use App\Support\Realtime;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
-use Illuminate\Database\QueryException;
-use Illuminate\Validation\ValidationException;
-use App\Support\Realtime;
 
 class LockerController extends Controller
 {
@@ -28,13 +28,13 @@ class LockerController extends Controller
                      k.locker_number
         ");
 
-        $locations = DB::select("
+        $locations = DB::select('
             SELECT l.id, l.name, c.name AS city
             FROM locations l
             JOIN cities c ON c.id = l.city_id
             WHERE l.is_active
             ORDER BY c.name, l.name
-        ");
+        ');
 
         return Inertia::render('admin/lockers', [
             'lockers' => array_map(fn ($r) => [
@@ -101,6 +101,7 @@ class LockerController extends Controller
             [$id, $request->user()->id, $data['on'] ? 'true' : 'false']
         ));
         Realtime::lockers([$id]);
+
         return back();
     }
 }

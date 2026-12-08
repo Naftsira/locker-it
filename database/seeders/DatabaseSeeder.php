@@ -10,7 +10,7 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        $password = env('SEED_PASSWORD');
+        $password = config('app.seed_password');
         abort_if(blank($password), 500, 'SEED_PASSWORD belum diisi di .env');
 
         $accounts = [
