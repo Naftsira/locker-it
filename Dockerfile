@@ -11,7 +11,9 @@ COPY composer.json composer.lock ./
 RUN composer install --no-dev --no-scripts --no-autoloader --prefer-dist --no-interaction
 
 COPY . .
-RUN composer dump-autoload --optimize --no-dev --no-scripts
+
+RUN rm -f bootstrap/cache/*.php \
+    && composer dump-autoload --optimize --no-dev --no-scripts
 
 COPY deploy/php.ini /usr/local/etc/php/conf.d/zz-lockerit.ini
 COPY deploy/start.sh /usr/local/bin/start
